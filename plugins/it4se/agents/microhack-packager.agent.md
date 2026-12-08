@@ -62,7 +62,7 @@ change it before you write anything.
 | Deployed per lab | Resources in `main.bicep` | |
 | Per subscription | Provider registration and shared resources (`shared-deploy-lab.ps1`) | |
 | Per event | None, or resources for `global-event-deploy.ps1` | |
-| `groups` | `[]`, `GHCPUsers` or `M365-E5-Users` | |
+| `groups` | `[]`, or `M365-E5-Users` when the lab needs an E5 licence. Never `GHCPUsers`: organisers arrange Copilot seats separately | |
 | Regions | At least two, in priority order | |
 | Daily cost in USD | Per lab, per subscription, per event, and how you estimated it | |
 | Cost control | Deploy ahead and pause, or deploy on the day | |

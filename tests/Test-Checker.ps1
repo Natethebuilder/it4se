@@ -87,3 +87,5 @@ if ($failures) {
     exit 1
 }
 Write-Host 'All checker tests passed.'
+# The last case leaves $LASTEXITCODE at 1 by design; don't let callers inherit it.
+exit 0

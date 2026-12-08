@@ -69,7 +69,6 @@ jobs:
       (github.event.action == 'edited' || github.event.label.name == 'intake')
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       contents: write
       pull-requests: write
     concurrency:
@@ -113,9 +112,8 @@ jobs:
           git add "catalog/assets/$SLUG.yaml"
           git commit --message "Add $SLUG to the catalog" --message "Closes #$NUMBER"
           git push --force origin "$branch"
-          # Pull requests opened with the workflow token do not trigger other workflows,
-          # so start Validate on the branch explicitly.
-          gh workflow run validate.yml --ref "$branch"
+          # Validate runs on pull requests opened with the workflow token are held until
+          # someone with write access selects "Approve workflows to run" on the pull request.
           if [ "$(gh pr list --head "$branch" --state open --json number --jq length)" = 0 ]; then
             printf '%s\n' \
               "Adds \`catalog/assets/$SLUG.yaml\`, generated from #$NUMBER after @$MODERATOR added the \`intake\` label." \
@@ -126,7 +124,7 @@ jobs:
               "" \
               "- [ ] The manifest matches the submission and the source repository." \
               "- [ ] Every admission gate in docs/governance.md is met, or the gap is listed under \`knownGaps\`." \
-              "- [ ] The Validate run for this branch passed (Actions tab)." \
+              "- [ ] Validate passed on this pull request. GitHub holds the run until you select **Approve workflows to run** below." \
               "" \
               "Merging lists the asset as Incubating. Promotion to Preview needs two moderator approvals." \
               > "$RUNNER_TEMP/pr.md"

@@ -4,7 +4,7 @@ Real-Time Intelligence starter
 
 ### Slug
 
-rti-starter
+intake-fixture
 
 ### Asset type
 

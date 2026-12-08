@@ -25,7 +25,7 @@ An asset that misses a gate can still be listed as Incubating when the gap is wr
 1. **Submit.** The owner opens a [Submit an asset](https://github.com/Natethebuilder/it4se/issues/new?template=submit-asset.yml) issue.
 2. **Intake checks.** The Intake workflow validates the form, generates the manifest and comments with the result. Problems add the `needs-info` label, and editing the issue re-runs the checks.
 3. **Triage.** A moderator reviews the submission within five working days and either asks for changes, rejects it with a reason, or adds the `intake` label.
-4. **Catalog pull request.** The `intake` label opens a pull request that adds `catalog/assets/<slug>.yaml` and starts Validate on the branch. Edits to the issue update the branch.
+4. **Catalog pull request.** The `intake` label opens a pull request that adds `catalog/assets/<slug>.yaml`. GitHub holds Validate on pull requests opened by automation, so the moderator selects **Approve workflows to run** in the merge box to start it. Edits to the issue update the branch.
 5. **Listing.** Merging lists the asset as Incubating with `admission.status: nominated`. Once every gate passes, a moderator sets `admission.status: admitted`, adds their handle to `decidedBy` and records the date.
 
 Decision rules:

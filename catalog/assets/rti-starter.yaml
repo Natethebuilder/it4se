@@ -1,0 +1,37 @@
+slug: rti-starter
+title: Real-Time Intelligence starter
+summary: Build a streaming pipeline into an Eventhouse and alert on anomalies with Activator.
+description: Participants stream simulated telemetry for a fictional logistics company into an Eventhouse, query it with KQL and raise an Activator alert. Each participant gets their own workspace on a shared capacity.
+type: lab
+lifecycle: incubating
+visibility: public
+owners:
+  primary: Natethebuilder
+  backup: octocat
+  confirmed: false
+source:
+  repo: contoso/rti-starter
+  license: MIT
+audience:
+  personas:
+    - Data engineers
+    - Solution Engineers
+  level: intermediate
+durationMinutes: 180
+products:
+  - Microsoft Fabric
+  - Azure Event Hubs
+tags:
+  - real-time
+  - kql
+  - streaming
+delivery:
+  modes:
+    - instructor-led
+    - self-paced
+  microhack:
+    status: packaging
+admission:
+  status: nominated
+  issue: 1
+  date: 2026-12-08

@@ -1,0 +1,62 @@
+slug: agentic-data-bootcamp
+title: Agentic Data Bootcamp
+summary: Six console-ready labs on agentic data engineering across Microsoft Fabric, dbt, Airflow, PostgreSQL and Cosmos DB.
+description: >-
+  Every participant gets their own Fabric F2 capacity and workspace, Cosmos DB and
+  Foundry resources. The console hooks deploy everything days ahead and pause what
+  costs money; organizers resume it on the day with GitHub Copilot and the az CLI.
+  Participants get Reader on their resource group plus the data-plane roles each
+  lab needs, and Lab 05 reads from a shared, read-only PostgreSQL database.
+type: bootcamp
+lifecycle: incubating
+visibility: public
+owners:
+  primary: Natethebuilder
+  backup: JoranBergfeld
+  confirmed: false
+source:
+  repo: Natethebuilder/agentic-data-bootcamp
+  license: none
+audience:
+  personas: [Data engineers, Analysts, Solution Engineers]
+modules:
+  - { id: environment, title: "Lab 00: Your bootcamp environment" }
+  - { id: foundations, title: "Lab 01: Foundations" }
+  - { id: agentic-ai-for-analysts, title: "Lab 02: Agentic AI for analysts" }
+  - { id: zava-lakehouse, title: "Lab 03: Zava lakehouse" }
+  - { id: dbt-airflow, title: "Lab 04: Sales pipeline with dbt and Airflow" }
+  - { id: ai-database-engineering, title: "Lab 05: AI-assisted database engineering" }
+  - { id: cosmos-agentic-ai, title: "Lab 06: Cosmos DB agentic AI" }
+products: [Microsoft Fabric, Microsoft Foundry, Azure Cosmos DB, Azure Database for PostgreSQL, dbt, Apache Airflow]
+tags: [data-engineering, agents, lakehouse, bootcamp]
+delivery:
+  modes: [instructor-led]
+  microhack:
+    status: ready
+    contentPack: /
+    deploymentType: resourcegroup
+    hooks: [global, shared, deploy-lab]
+    groups: [M365-E5-Users]
+    labsPerSubscription: 5
+    estimatedDailyCostUsd:
+      perLab: 11.12
+      perSubscription: 0
+      global: 7
+    participantAccess:
+      azure: data-plane
+dependencies:
+  - name: Microsoft Fabric F2 capacity
+    kind: sku
+  - name: Azure Cosmos DB
+    kind: azure-service
+  - name: Azure Database for PostgreSQL
+    kind: azure-service
+  - name: Microsoft Foundry
+    kind: azure-service
+admission:
+  status: nominated
+  date: "2026-12-08"
+knownGaps:
+  - No licence in the source repository yet.
+  - Lab durations are not stated in the Readme.
+  - Backup owner proposed and not yet confirmed.

@@ -1,0 +1,168 @@
+name: Submit an asset
+description: Nominate a lab, workshop, demo, tool, building block or skill for the IT4SE catalog.
+title: "[Asset]: "
+labels: [submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing something that worked. Intake checks run as soon as you submit and again on every edit. A moderator triages within five working days.
+
+        Read the [admission gates](https://github.com/Natethebuilder/it4se/blob/main/docs/governance.md#admission-gates) first. Use fictional companies only, and keep customer names, customer data and secrets out of this issue and the repository.
+  - type: input
+    id: title
+    attributes:
+      label: Asset name
+      description: How it appears in the catalog. 3 to 80 characters.
+      placeholder: Real-Time Intelligence starter
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: Slug
+      description: Lowercase letters, digits and hyphens, up to 40 characters. Names the catalog file and the default subdomain.
+      placeholder: rti-starter
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Asset type
+      description: A building block is reusable infrastructure or code. A skill is an agent skill or plugin.
+      options: [lab, workshop, bootcamp, demo, tool, building-block, skill]
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Source repository
+      description: owner/name or the GitHub URL.
+      placeholder: contoso/rti-starter
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Folder in the repository
+      description: Only if the asset lives in a subfolder of a larger repository.
+      placeholder: labs/rti-starter
+  - type: input
+    id: summary
+    attributes:
+      label: One-line summary
+      description: What someone can do afterwards. 20 to 200 characters.
+      placeholder: Build a streaming pipeline into an Eventhouse and alert on anomalies with Activator.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Outline, prerequisites and anything a session lead should know. Up to 2,000 characters.
+  - type: input
+    id: personas
+    attributes:
+      label: Audience
+      description: Comma-separated roles.
+      placeholder: Data engineers, Solution Engineers
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Level
+      options: [beginner, intermediate, advanced, mixed]
+  - type: input
+    id: duration
+    attributes:
+      label: Duration in minutes
+      placeholder: "180"
+  - type: input
+    id: products
+    attributes:
+      label: Products
+      description: Comma-separated products it uses.
+      placeholder: Microsoft Fabric, Azure Event Hubs
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Comma-separated keywords that help people find it.
+      placeholder: real-time, kql, streaming
+  - type: dropdown
+    id: modes
+    attributes:
+      label: Delivery modes
+      multiple: true
+      options: [instructor-led, self-paced, demo, hosted-tool, reference]
+    validations:
+      required: true
+  - type: dropdown
+    id: visibility
+    attributes:
+      label: Visibility
+      description: Internal assets are listed without a link to their source.
+      options: [public, internal]
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: microhack
+    attributes:
+      label: MicroHack console status
+      description: Whether it runs on netherlands.microhack.cloud. Choose packaging if a content pack is in progress.
+      options: [not-started, packaging, not-applicable]
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: backup
+    attributes:
+      label: Backup owner
+      description: GitHub handle of a second owner. You are the primary owner. A backup is required before Preview.
+      placeholder: "@octocat"
+  - type: input
+    id: license
+    attributes:
+      label: Licence
+      description: SPDX identifier such as MIT. Leave it empty and intake reads it from the repository.
+      placeholder: MIT
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Hosting
+      description: Only for assets with a web front end, such as a planner or a demo app. Leave empty otherwise.
+      options: [github-pages, app-service, static-web-app, container-apps]
+  - type: input
+    id: subdomain
+    attributes:
+      label: Requested subdomain
+      description: Defaults to the slug. Becomes subdomain.it4se.io once the hub domain is live.
+      placeholder: rti
+  - type: checkboxes
+    id: gates
+    attributes:
+      label: Admission gates
+      description: Moderators check these during triage. Confirm each one, or explain the gap in the description.
+      options:
+        - label: "**Named owner**: I answer within five working days, and I will add a backup owner before Preview."
+          required: true
+        - label: "**Clear outcome**: It states what participants can do afterwards, who it is for and how long it takes."
+          required: true
+        - label: "**Scripted deploy and teardown**: Everything it deploys is created and removed by script, with no portal click-paths."
+          required: true
+        - label: "**Passes the console contract**: If it runs on the console, it passes Test-ContentPack.ps1 and states cost estimates."
+          required: true
+        - label: "**Least privilege**: Participants get Reader plus data-plane roles. Contributor or Owner is justified in the description."
+          required: true
+        - label: "**Public-safe**: Fictional companies only. No customer names, customer data or secrets anywhere in the repository."
+          required: true
+        - label: "**Licensed for reuse**: The repository carries a licence that lets others run and adapt it, or will before Preview."
+          required: true
+        - label: "**Current**: It uses no retired services, SKUs or models, and none that retire within 90 days."
+          required: true
+        - label: "**Not a duplicate**: I searched the catalog. It extends, remixes or supersedes an existing asset instead of copying it."
+          required: true

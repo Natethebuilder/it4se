@@ -1,0 +1,57 @@
+slug: foundry-bootcamp
+title: "Foundry Bootcamp: the agent lifecycle"
+summary: Six one-hour Microsoft Foundry labs that take one agent from first build through advanced RAG, evaluation, deployment and integration.
+description: >-
+  Six independent one-hour sessions share one participant environment, which the
+  console deploys for each participant. The last session, Govern it, is still a
+  placeholder.
+type: bootcamp
+lifecycle: incubating
+visibility: public
+owners:
+  primary: JoranBergfeld
+  backup: Natethebuilder
+  confirmed: false
+source:
+  repo: JoranBergfeld/foundry-bootcamp
+  license: none
+audience:
+  personas: [Developers, AI engineers, Solution Engineers]
+durationMinutes: 360
+modules:
+  - { id: build-basic, title: Build it (basic), minutes: 60 }
+  - { id: build-advanced, title: "Build it (advanced, with advanced RAG)", minutes: 60 }
+  - { id: evaluate, title: Evaluate it, minutes: 60 }
+  - { id: deploy, title: Deploy it, minutes: 60 }
+  - { id: integrate, title: Integrate it, minutes: 60 }
+  - { id: govern, title: Govern it, minutes: 60 }
+products: [Microsoft Foundry, Azure AI Search, Azure Storage]
+tags: [agents, rag, evaluation, hosted-agents, bootcamp]
+delivery:
+  modes: [instructor-led]
+  microhack:
+    status: ready
+    contentPack: /
+    deploymentType: resourcegroup
+    hooks: [global, deploy-lab]
+    estimatedDailyCostUsd:
+      global: 10
+    participantAccess:
+      azure: owner
+      justification: >-
+        The region-fallback helper grants each participant Owner on their own
+        resource group. The owner should confirm this is needed, or move to Reader
+        plus data-plane roles, before Preview.
+dependencies:
+  - name: Microsoft Foundry
+    kind: azure-service
+  - name: Azure AI Search
+    kind: azure-service
+admission:
+  status: nominated
+  date: "2026-12-08"
+knownGaps:
+  - Participants hold Owner on their own resource group. Review against the least-privilege gate before Preview.
+  - lab-defaults.json sets no deployment type or per-lab cost, so platform defaults apply (assumed resourcegroup).
+  - Session 6 (Govern it) is a placeholder.
+  - No licence in the source repository yet.

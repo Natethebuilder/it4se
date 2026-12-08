@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://natethebuilder.github.io/it4se/schema/asset.schema.json",
+  "title": "IT4SE asset manifest",
+  "description": "One reusable Solution Engineering asset in the IT4SE catalog. One YAML file per asset in catalog/assets/<slug>.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "title", "summary", "type", "lifecycle", "visibility", "owners", "source", "audience", "products", "delivery", "admission"],
+  "properties": {
+    "slug": {
+      "description": "Stable identifier. Lowercase words joined by single hyphens; also the default subdomain.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 40
+    },
+    "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+    "summary": {
+      "description": "One sentence shown on the catalog card.",
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 200
+    },
+    "description": { "type": "string", "maxLength": 2000 },
+    "type": {
+      "type": "string",
+      "enum": ["lab", "workshop", "bootcamp", "demo", "tool", "building-block", "skill"]
+    },
+    "lifecycle": {
+      "description": "incubating = console Testing, preview = console Preview, verified = console GA.",
+      "type": "string",
+      "enum": ["incubating", "preview", "verified", "deprecated", "retired"]
+    },
+    "visibility": {
+      "description": "internal assets are listed without source links in the public catalog.",
+      "type": "string",
+      "enum": ["public", "internal"]
+    },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "confirmed"],
+      "properties": {
+        "primary": { "$ref": "#/$defs/handle" },
+        "backup": { "$ref": "#/$defs/handle" },
+        "confirmed": {
+          "description": "true once every named owner has agreed to the role. Shown as 'Proposed owners' until then.",
+          "type": "boolean"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "license"],
+      "properties": {
+        "repo": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" },
+        "paths": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "ref": { "type": "string" },
+        "license": {
+          "description": "SPDX identifier, or 'none' when the source repository has no licence yet.",
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "audience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["personas"],
+      "properties": {
+        "personas": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 2 }, "uniqueItems": true },
+        "level": { "$ref": "#/$defs/level" }
+      }
+    },
+    "durationMinutes": { "type": "integer", "minimum": 5, "maximum": 4800 },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "title": { "type": "string", "minLength": 2 },
+          "minutes": { "type": "integer", "minimum": 5 },
+          "level": { "$ref": "#/$defs/level" }
+        }
+      }
+    },
+    "products": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 2 }, "uniqueItems": true },
+    "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }, "uniqueItems": true },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modes", "microhack"],
+      "properties": {
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["instructor-led", "self-paced", "demo", "hosted-tool", "reference"] }
+        },
+        "microhack": { "$ref": "#/$defs/microhack" }
+      }
+    },
+    "hosting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "status"],
+      "properties": {
+        "subdomain": {
+          "description": "Label under the hub apex, e.g. 'woodgrove' for woodgrove.<apex>.",
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+        },
+        "target": { "type": "string", "enum": ["github-pages", "app-service", "static-web-app", "container-apps", "none"] },
+        "origin": {
+          "description": "Hostname the subdomain points to (CNAME target), e.g. natethebuilder.github.io.",
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+        },
+        "status": { "type": "string", "enum": ["planned", "active"] },
+        "verificationId": {
+          "description": "App Service custom-domain verification ID, published as TXT asuid.<subdomain>.",
+          "type": "string"
+        }
+      },
+      "if": { "properties": { "status": { "const": "active" } } },
+      "then": { "required": ["subdomain", "origin"] }
+    },
+    "lastVerified": {
+      "description": "Date the asset last passed a smoke test on the runtime or a dry run.",
+      "type": "string",
+      "format": "date"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2 },
+          "kind": { "type": "string", "enum": ["azure-service", "model", "sku", "runtime", "tool", "api"] },
+          "retires": { "type": "string", "format": "date" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "derivedFrom": { "$ref": "#/$defs/slugRef" },
+    "supersededBy": { "$ref": "#/$defs/slugRef" },
+    "deprecation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["announced", "reason", "removeAfter"],
+      "properties": {
+        "announced": { "type": "string", "format": "date" },
+        "reason": { "type": "string", "minLength": 10 },
+        "removeAfter": { "type": "string", "format": "date" }
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "description": "nominated = listed, gates not yet checked. admitted = gates passed. rejected = kept for the record.",
+          "type": "string",
+          "enum": ["nominated", "admitted", "rejected"]
+        },
+        "issue": { "type": "integer", "minimum": 1 },
+        "decidedBy": { "type": "array", "items": { "$ref": "#/$defs/handle" }, "uniqueItems": true },
+        "date": { "type": "string", "format": "date" },
+        "note": { "type": "string" }
+      }
+    },
+    "knownGaps": { "type": "array", "items": { "type": "string", "minLength": 5 } },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "guide": { "type": "string", "format": "uri" },
+        "demo": { "type": "string", "format": "uri" },
+        "video": { "type": "string", "format": "uri" },
+        "deck": { "type": "string", "format": "uri" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "lifecycle": { "const": "deprecated" } } },
+      "then": { "required": ["deprecation"] }
+    },
+    {
+      "if": { "properties": { "lifecycle": { "enum": ["preview", "verified"] } } },
+      "then": {
+        "required": ["lastVerified"],
+        "properties": {
+          "owners": { "required": ["backup"] },
+          "admission": { "properties": { "status": { "const": "admitted" } } }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "handle": {
+      "description": "GitHub handle without the @.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
+    },
+    "slugRef": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "level": { "type": "string", "enum": ["beginner", "intermediate", "advanced", "mixed"] },
+    "usd": { "type": "number", "minimum": 0 },
+    "microhack": {
+      "description": "How the asset runs on the MicroHack console (netherlands.microhack.cloud).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "description": "ready = importable content pack exists. packaging = in progress. not-started. not-applicable = not delivered on the console (tools, building blocks, skills).",
+          "type": "string",
+          "enum": ["ready", "packaging", "not-started", "not-applicable"]
+        },
+        "contentPack": {
+          "description": "Folder in the source repo that holds Readme.md, challenges/, walkthrough/ and labautomation/. '/' for the repo root.",
+          "type": "string"
+        },
+        "deploymentType": { "type": "string", "enum": ["resourcegroup", "resourcegroup-with-subscriptionowner", "subscription"] },
+        "hooks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["global", "shared", "deploy-lab"] }
+        },
+        "groups": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["GHCPUsers", "M365-E5-Users"] }
+        },
+        "labsPerSubscription": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "estimatedDailyCostUsd": {
+          "description": "Mirrors lab-defaults.json: perLab = estimatedDailyCostsUsd, perSubscription = estimatedSharedDeploymentDailyCostsUsd, global = estimatedGlobalDeploymentDailyCostsUsd.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "perLab": { "$ref": "#/$defs/usd" },
+            "perSubscription": { "$ref": "#/$defs/usd" },
+            "global": { "$ref": "#/$defs/usd" }
+          }
+        },
+        "participantAccess": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["azure"],
+          "properties": {
+            "azure": {
+              "description": "Highest Azure control-plane role a participant holds. data-plane = Reader on their resource group plus data-plane roles.",
+              "type": "string",
+              "enum": ["none", "reader", "data-plane", "contributor", "owner"]
+            },
+            "justification": { "type": "string", "minLength": 20 }
+          },
+          "if": { "properties": { "azure": { "enum": ["contributor", "owner"] } } },
+          "then": { "required": ["justification"] }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "ready" } } },
+          "then": { "required": ["contentPack", "hooks", "estimatedDailyCostUsd", "participantAccess"] }
+        },
+        {
+          "if": {
+            "required": ["hooks"],
+            "properties": { "hooks": { "contains": { "const": "global" } } }
+          },
+          "then": {
+            "required": ["estimatedDailyCostUsd"],
+            "properties": {
+              "estimatedDailyCostUsd": {
+                "required": ["global"],
+                "properties": { "global": { "exclusiveMinimum": 5 } }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

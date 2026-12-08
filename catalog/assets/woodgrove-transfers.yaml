@@ -1,0 +1,42 @@
+slug: woodgrove-transfers
+title: Woodgrove Transfers
+summary: A 30-minute hands-on GitHub Copilot lab on a payment-transfer and IBAN service for a fictional bank.
+description: >-
+  Participants use GitHub Copilot on a small Node.js transfer service with no
+  runtime dependencies, backed by a 30-test suite. Nothing is deployed to Azure,
+  so it runs anywhere Node.js LTS and Copilot are available.
+type: lab
+lifecycle: incubating
+visibility: public
+owners:
+  primary: Natethebuilder
+  confirmed: true
+source:
+  repo: Natethebuilder/woodgrove-transfers
+  license: none
+audience:
+  personas: [Developers, Solution Engineers]
+  level: beginner
+durationMinutes: 30
+products: [GitHub Copilot]
+tags: [copilot, nodejs, testing, hands-on, fintech]
+delivery:
+  modes: [instructor-led, self-paced]
+  microhack:
+    status: not-started
+hosting:
+  subdomain: woodgrove
+  target: github-pages
+  status: planned
+dependencies:
+  - name: Node.js LTS
+    kind: runtime
+  - name: GitHub Copilot
+    kind: tool
+admission:
+  status: nominated
+  date: "2026-12-08"
+knownGaps:
+  - No licence in the source repository yet.
+  - The participant guide needs a neutral host before wider use.
+  - Not packaged for the console yet. Likely a content-only pack, with Copilot seats from the GHCPUsers group or arranged separately.

@@ -1,0 +1,9 @@
+{
+  "Quality": "Beta",
+  "groups": ["Everyone"],
+  "deploymentType": "resourcegroups",
+  "labsPerSubscription": 0,
+  "preferredLocations": "westeurope",
+  "estimatedDailyCostsUsd": -1,
+  "estimatedGlobalDeploymentDailyCostsUsd": 5
+}

@@ -1,0 +1,45 @@
+name: Report drift
+description: Something in an asset no longer works or is out of date.
+title: "[Drift]: "
+labels: [drift]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The asset owner answers within five working days. For an exposed secret or customer data, do not open an issue. [Report it privately](https://github.com/Natethebuilder/it4se/security/advisories/new) instead.
+  - type: input
+    id: asset
+    attributes:
+      label: Asset
+      description: The slug from the catalog.
+      placeholder: sre-agent-workshop
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What changed
+      options:
+        - A service, SKU or model is retiring or renamed
+        - Deployment or teardown fails
+        - Instructions or screenshots are out of date
+        - Real cost is higher than the estimate
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What you saw, where, and when. Link the retirement notice or paste the error.
+    validations:
+      required: true
+  - type: dropdown
+    id: suggestion
+    attributes:
+      label: Suggested response
+      options:
+        - Refresh in place
+        - Remix into a new asset
+        - Deprecate
+        - Not sure

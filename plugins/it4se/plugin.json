@@ -1,0 +1,15 @@
+{
+  "name": "it4se",
+  "description": "IT4SE tools for Copilot CLI: an agent that packages a Solution Engineering asset as a MicroHack console content pack, plus the console contract, templates and a pack checker.",
+  "version": "0.1.0",
+  "author": {
+    "name": "IT4SE contributors",
+    "url": "https://github.com/Natethebuilder/it4se"
+  },
+  "homepage": "https://natethebuilder.github.io/it4se/",
+  "repository": "https://github.com/Natethebuilder/it4se",
+  "license": "MIT",
+  "keywords": ["it4se", "microhack", "content-pack", "lab-automation", "bicep"],
+  "agents": "agents/",
+  "skills": ["skills/"]
+}

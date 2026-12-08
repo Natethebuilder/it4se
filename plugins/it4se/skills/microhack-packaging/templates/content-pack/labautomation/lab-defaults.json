@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/MicroHack/refs/heads/main/lab-defaults-schema.json",
+  "Quality": "Testing",
+  "groups": [""],
+  "deploymentType": "resourcegroup",
+  "labsPerSubscription": 5,
+  "preferredLocation": "swedencentral, norwayeast, spaincentral",
+  "estimatedDailyCostsUsd": 0,
+  "estimatedSharedDeploymentDailyCostsUsd": 0,
+  "estimatedGlobalDeploymentDailyCostsUsd": 0
+}

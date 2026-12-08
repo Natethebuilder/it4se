@@ -1,0 +1,38 @@
+slug: microhack-fabric-helpers
+title: MicroHack least-privilege and Fabric capacity helpers
+summary: PowerShell and Bicep building blocks for least-privilege participant access and per-participant Fabric capacities in MicroHack hooks.
+description: >-
+  Extracted from the Agentic Data Bootcamp. The PowerShell helpers withdraw the
+  platform's default Owner grant, assign Reader through deterministic, idempotent
+  role assignments, and stop before publishing credentials if a participant still
+  has access the hook cannot remove. The Bicep module creates a Fabric capacity
+  for each participant.
+type: building-block
+lifecycle: incubating
+visibility: public
+owners:
+  primary: Natethebuilder
+  backup: JoranBergfeld
+  confirmed: false
+source:
+  repo: Natethebuilder/agentic-data-bootcamp
+  paths:
+    - labautomation/bootcamp-lab-helpers.ps1
+    - labautomation/modules/fabric-capacity.bicep
+  license: none
+audience:
+  personas: [Asset authors, Runtime owners]
+  level: advanced
+products: [MicroHack console, Microsoft Fabric, Azure RBAC]
+tags: [least-privilege, rbac, fabric, powershell, bicep, labautomation]
+delivery:
+  modes: [reference]
+  microhack:
+    status: not-applicable
+derivedFrom: agentic-data-bootcamp
+admission:
+  status: nominated
+  date: "2026-12-08"
+knownGaps:
+  - Lives inside the bootcamp repository. Extract it into its own module before other assets depend on it.
+  - No licence in the source repository yet.

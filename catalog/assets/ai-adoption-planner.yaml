@@ -1,0 +1,43 @@
+slug: ai-adoption-planner
+title: AI Adoption Series Planner
+summary: Scheduling app for planning and running a multi-session GitHub Copilot AI Adoption Series.
+description: >-
+  A React single-page app with an Express and PostgreSQL back end. It deploys to
+  Azure App Service with PostgreSQL and Application Insights, keeps its
+  configuration in a scripted desired state, and ships with Playwright tests.
+type: tool
+lifecycle: incubating
+visibility: internal
+owners:
+  primary: lopezleandro03
+  backup: Natethebuilder
+  confirmed: false
+source:
+  repo: lopezleandro03/gh-ai-adoption-planner
+  license: none
+audience:
+  personas: [Program managers, Solution Engineers]
+products: [GitHub Copilot, Azure App Service, Azure Database for PostgreSQL, Application Insights]
+tags: [planning, events, react, express, postgresql, playwright]
+delivery:
+  modes: [hosted-tool]
+  microhack:
+    status: not-applicable
+hosting:
+  subdomain: adoption
+  target: app-service
+  status: planned
+dependencies:
+  - name: Azure App Service
+    kind: azure-service
+  - name: Azure Database for PostgreSQL
+    kind: azure-service
+  - name: Node.js LTS
+    kind: runtime
+admission:
+  status: nominated
+  date: "2026-12-08"
+knownGaps:
+  - Public-safe review pending before the source is shared more widely.
+  - No licence in the source repository yet.
+  - Owners proposed from commit history and not yet confirmed.

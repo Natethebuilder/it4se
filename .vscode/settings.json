@@ -1,0 +1,5 @@
+{
+  "yaml.schemas": {
+    "./catalog/schema/asset.schema.json": "catalog/assets/*.yaml"
+  }
+}

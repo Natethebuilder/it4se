@@ -1,0 +1,50 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalog:
+    name: Catalog
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Validate manifests
+        run: npm run check
+      - name: Build the catalog
+        run: npm run build
+      - name: Intake dry run
+        run: npm run intake:dry-run
+
+  packager:
+    name: Packager
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build Bicep
+        run: |
+          for file in \
+            plugins/it4se/skills/microhack-packaging/templates/content-pack/labautomation/main.bicep \
+            plugins/it4se/skills/microhack-packaging/templates/optional-hooks/global.bicep \
+            dns/zone.bicep; do
+            echo "Building $file"
+            az bicep build --file "$file" --stdout > /dev/null
+          done
+      - name: Test the content-pack checker
+        shell: pwsh
+        run: ./tests/Test-Checker.ps1

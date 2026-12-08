@@ -1,0 +1,134 @@
+name: Intake
+
+# Submissions arrive as issue forms. Issue fields reach scripts only through environment
+# variables and are never interpolated into shell commands.
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check submission
+    if: >-
+      github.event.action != 'labeled' &&
+      github.event.issue.state == 'open' &&
+      contains(github.event.issue.labels.*.name, 'submission')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: intake-check-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Run intake checks
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/intake.mjs --comment-out "$RUNNER_TEMP/comment.md" --result-out "$RUNNER_TEMP/result.json"
+      - name: Post the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          marker='<!-- it4se-intake -->'
+          { echo "$marker"; cat "$RUNNER_TEMP/comment.md"; } > "$RUNNER_TEMP/body.md"
+          id=$(gh api "repos/$REPO/issues/$NUMBER/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | tail -n 1)
+          if [ -n "$id" ]; then
+            jq --raw-input --slurp '{body: .}' "$RUNNER_TEMP/body.md" \
+              | gh api --method PATCH "repos/$REPO/issues/comments/$id" --input - > /dev/null
+          else
+            gh issue comment "$NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/body.md"
+          fi
+          if [ "$(jq -r .valid "$RUNNER_TEMP/result.json")" = true ]; then
+            gh issue edit "$NUMBER" --repo "$REPO" --remove-label needs-info
+          else
+            gh issue edit "$NUMBER" --repo "$REPO" --add-label needs-info
+          fi
+
+  propose:
+    name: Open catalog pull request
+    # Runs when a moderator adds the intake label, and again when a labelled submission is edited.
+    if: >-
+      github.event.issue.state == 'open' &&
+      contains(github.event.issue.labels.*.name, 'submission') &&
+      contains(github.event.issue.labels.*.name, 'intake') &&
+      (github.event.action == 'edited' || github.event.label.name == 'intake')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: intake-propose-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Generate the manifest
+        id: manifest
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/intake.mjs --comment-out "$RUNNER_TEMP/comment.md" \
+            --manifest-out "$RUNNER_TEMP/manifest.yaml" --result-out "$RUNNER_TEMP/result.json"
+          if [ "$(jq -r .valid "$RUNNER_TEMP/result.json")" != true ]; then
+            echo "::error::The submission does not pass intake yet. See the intake comment on the issue."
+            exit 1
+          fi
+          echo "slug=$(jq -r .slug "$RUNNER_TEMP/result.json")" >> "$GITHUB_OUTPUT"
+      - name: Push the branch and open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.manifest.outputs.slug }}
+          NUMBER: ${{ github.event.issue.number }}
+          MODERATOR: ${{ github.event.sender.login }}
+        run: |
+          branch="intake/$SLUG"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "$branch"
+          cp "$RUNNER_TEMP/manifest.yaml" "catalog/assets/$SLUG.yaml"
+          npm run check
+          git add "catalog/assets/$SLUG.yaml"
+          git commit --message "Add $SLUG to the catalog" --message "Closes #$NUMBER"
+          git push --force origin "$branch"
+          # Pull requests opened with the workflow token do not trigger other workflows,
+          # so start Validate on the branch explicitly.
+          gh workflow run validate.yml --ref "$branch"
+          if [ "$(gh pr list --head "$branch" --state open --json number --jq length)" = 0 ]; then
+            printf '%s\n' \
+              "Adds \`catalog/assets/$SLUG.yaml\`, generated from #$NUMBER after @$MODERATOR added the \`intake\` label." \
+              "" \
+              "Closes #$NUMBER" \
+              "" \
+              "**Moderator checklist**" \
+              "" \
+              "- [ ] The manifest matches the submission and the source repository." \
+              "- [ ] Every admission gate in docs/governance.md is met, or the gap is listed under \`knownGaps\`." \
+              "- [ ] The Validate run for this branch passed (Actions tab)." \
+              "" \
+              "Merging lists the asset as Incubating. Promotion to Preview needs two moderator approvals." \
+              > "$RUNNER_TEMP/pr.md"
+            gh pr create --base main --head "$branch" --title "Add $SLUG to the catalog" --body-file "$RUNNER_TEMP/pr.md"
+          fi

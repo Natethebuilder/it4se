@@ -1,0 +1,51 @@
+slug: govern-it
+title: Govern IT — AI Gateway hub and spokes
+summary: A 60-minute demo of governing Microsoft Foundry model access through an Azure API Management AI Gateway hub.
+description: >-
+  A hub-and-spoke reference environment: API Management acts as the AI Gateway in
+  the hub and Foundry sits in the spokes. Bicep templates and az CLI scripts
+  deploy and clean up the whole environment.
+type: demo
+lifecycle: incubating
+visibility: public
+owners:
+  primary: Natethebuilder
+  confirmed: true
+source:
+  repo: Natethebuilder/govern-it-ai-gateway-demo
+  license: none
+audience:
+  personas: [Solution Engineers, Platform engineers, Architects]
+  level: intermediate
+durationMinutes: 60
+products: [Azure API Management, Microsoft Foundry]
+tags: [ai-gateway, governance, hub-and-spoke, bicep, az-cli]
+delivery:
+  modes: [demo, instructor-led]
+  microhack:
+    status: not-started
+hosting:
+  subdomain: govern-it
+  target: github-pages
+  status: planned
+dependencies:
+  - name: gpt-5-mini
+    kind: model
+    note: DataZoneStandard deployment
+  - name: gpt-5.1
+    kind: model
+    note: DataZoneStandard deployment
+  - name: gpt-5.4
+    kind: model
+    note: DataZoneStandard deployment
+  - name: Azure API Management
+    kind: azure-service
+  - name: Microsoft Foundry
+    kind: azure-service
+admission:
+  status: nominated
+  date: "2026-12-08"
+knownGaps:
+  - Needs DataZoneStandard quota for gpt-5-mini, gpt-5.1 and gpt-5.4 in the target subscription.
+  - No licence in the source repository yet.
+  - Packaging plan for the console is to deploy the hub from the global hook and one spoke per participant from deploy-lab.

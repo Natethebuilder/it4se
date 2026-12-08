@@ -1,0 +1,92 @@
+name: Request a session
+description: Ask the runtime owners to run a catalog asset on the MicroHack console.
+title: "[Session]: "
+labels: [session-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Runtime owners schedule console events, deploy ahead of the day and pause anything that costs money until the session starts. Ask at least ten working days ahead. Bootcamps with per-participant capacity need three weeks.
+
+        Do not name customers or share attendee details in this issue. Runtime owners will contact you for the participant list.
+  - type: input
+    id: asset
+    attributes:
+      label: Asset
+      description: The slug from the catalog. The catalog fills this in when you use its Request a session button.
+      placeholder: agentic-data-bootcamp
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Audience
+      options:
+        - Internal enablement
+        - Partner event
+        - Customer-facing event
+        - Public event
+    validations:
+      required: true
+  - type: input
+    id: participants
+    attributes:
+      label: Participants
+      description: Expected number of participants. Labs are deployed per participant, so this drives cost and quota.
+      placeholder: "25"
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Preferred date
+      description: One date, or a range for multi-day events.
+      placeholder: 2027-02-09
+    validations:
+      required: true
+  - type: dropdown
+    id: time
+    attributes:
+      label: Time window
+      description: All times are CET (UTC+1). Pick Other and say more in the notes if none fits.
+      options:
+        - "09:00–12:00 CET"
+        - "13:00–17:00 CET"
+        - "09:00–17:00 CET"
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      options: [In person, Remote, Hybrid]
+    validations:
+      required: true
+  - type: dropdown
+    id: copilot
+    attributes:
+      label: GitHub Copilot seats
+      description: Organisers arrange Copilot seats outside the console. The lab never requests them.
+      options:
+        - Not needed
+        - Needed, organisers arrange them
+        - Participants bring their own
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Modules to include, accessibility needs, or anything the runtime owners should plan for.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue contains no customer names, attendee names or customer data.
+          required: true
+        - label: I have read the asset's prerequisites, known gaps and estimated daily cost in the catalog.
+          required: true
+        - label: I will tell the runtime owners when the session ends so the labs are torn down the same day.
+          required: true

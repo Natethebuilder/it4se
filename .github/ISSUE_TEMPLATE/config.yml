@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Browse the catalog
+    url: https://natethebuilder.github.io/it4se/
+    about: Search every asset, who owns it and how to run it.
+  - name: Report a security issue privately
+    url: https://github.com/Natethebuilder/it4se/security/advisories/new
+    about: Exposed secrets or customer data. Do not open a public issue.

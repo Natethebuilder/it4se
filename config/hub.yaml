@@ -1,0 +1,233 @@
+# IT4SE hub configuration.
+# The catalog build copies this into site/catalog.json, so the site, the docs and the
+# workflows read names, thresholds, gates and roles from one place. Edit here, not in the site.
+
+name: IT4SE
+fullName: IT for Solution Engineering
+tagline: Reusable Solution Engineering assets, governed and ready to deliver.
+repo: Natethebuilder/it4se
+siteUrl: https://natethebuilder.github.io/it4se/
+
+runtime:
+  name: MicroHack console
+  url: https://netherlands.microhack.cloud
+  contract: https://github.com/microsoft/MicroHack/blob/main/99-MicroHack-Template/labautomation/README.md
+  labDefaultsSchema: https://raw.githubusercontent.com/microsoft/MicroHack/refs/heads/main/lab-defaults-schema.json
+
+domain:
+  apex: it4se.io
+  # proposed -> registered -> live. Hostnames stay "planned" on the site until both the
+  # domain is live and the asset's hosting.status is active.
+  status: proposed
+  note: Register through Microsoft's corporate domain process, not on a personal account. Check the name with brand and legal first.
+  reserved: [www, api, docs, status, runtime, hub, admin, auth, login, mail]
+  # TXT record from GitHub Pages domain verification (Settings > Pages > Verified domains).
+  pagesVerification:
+    name: ""
+    value: ""
+  alternatives:
+    - name: Delegated subzone of microhack.cloud
+      example: woodgrove.it4se.microhack.cloud
+      tradeoff: Ties assets to the runtime brand and needs the MicroHack team to delegate a zone.
+    - name: No custom domain
+      example: natethebuilder.github.io/woodgrove-transfers
+      tradeoff: Free and immediate, but URLs move when a repository is renamed or transferred.
+
+lifecycle:
+  states:
+    - id: incubating
+      name: Incubating
+      console: Testing
+      meaning: Listed and being hardened. Expect rough edges and run it with the owner.
+      maxDays: 90
+    - id: preview
+      name: Preview
+      console: Preview
+      meaning: Delivered successfully with an owner and a backup. Fine for friendly audiences.
+      freshnessDays: 60
+    - id: verified
+      name: Verified
+      console: GA
+      meaning: Repeatable and smoke-tested. Anyone can run it without the author.
+      freshnessDays: 120
+    - id: deprecated
+      name: Deprecated
+      console: Unlisted for new events
+      meaning: Still listed with a removal date. No new sessions are scheduled.
+      noticeDays: 30
+    - id: retired
+      name: Retired
+      console: Removed
+      meaning: Removed from the console. Kept in the catalog for lineage.
+  promotions:
+    - from: incubating
+      to: preview
+      needs: All admission gates pass, a backup owner, one successful delivery or console smoke test, two moderator approvals.
+    - from: preview
+      to: verified
+      needs: Three successful deliveries including one led by someone other than the author, a complete coach walkthrough, a smoke test inside the freshness window, two moderator approvals.
+
+admissionGates:
+  - id: owner
+    name: Named owner
+    rule: A primary owner who answers within five working days, and a backup owner before Preview.
+  - id: outcome
+    name: Clear outcome
+    rule: States what participants can do afterwards, who it is for and how long it takes.
+  - id: automation
+    name: Scripted deploy and teardown
+    rule: Everything it deploys is created and removed by script. No portal click-paths.
+  - id: contract
+    name: Passes the console contract
+    rule: Console-delivered assets pass Test-ContentPack.ps1 and state cost estimates in lab-defaults.json.
+  - id: least-privilege
+    name: Least privilege
+    rule: Participants get Reader plus data-plane roles. Contributor or Owner needs a written justification in the manifest.
+  - id: public-safe
+    name: Public-safe
+    rule: Fictional companies only. No customer names, customer data or secrets anywhere in the repository.
+  - id: license
+    name: Licensed for reuse
+    rule: The source repository carries a licence that allows others to run and adapt it.
+  - id: current
+    name: Current
+    rule: Uses no retired services, SKUs or models, and none that retire within 90 days.
+  - id: unique
+    name: Not a duplicate
+    rule: Extends, remixes or supersedes an existing asset instead of copying it.
+
+retirementTriggers:
+  - id: stale
+    name: Stale
+    rule: Past its freshness window without being re-verified.
+    action: Deprecate
+  - id: failing
+    name: Failing
+    rule: Smoke test failing for more than 14 days, or two failed deliveries in a row.
+    action: Deprecate
+  - id: dependency
+    name: Dependency retiring
+    rule: A service, SKU or model it needs retires within 90 days and no refresh is planned.
+    action: Deprecate
+  - id: orphaned
+    name: Orphaned
+    rule: No owner for 30 days.
+    action: Deprecate
+  - id: unused
+    name: Unused
+    rule: No sessions for 6 months (Preview) or 12 months (Verified).
+    action: Deprecate
+  - id: superseded
+    name: Superseded
+    rule: A newer asset covers the same outcome.
+    action: Deprecate
+  - id: security
+    name: Security issue
+    rule: Exposed secret, customer data or an exploitable deployment.
+    action: Unlist now
+  - id: cost
+    name: Cost overrun
+    rule: Real cost above twice the estimate across two deliveries.
+    action: Unlist until fixed
+
+valueStreams:
+  - id: scout-to-portfolio
+    name: Scout to Portfolio
+    inspiredBy: Strategy to Portfolio
+    summary: Decide what the portfolio needs before anyone builds.
+    steps:
+      - Spot demand in field requests
+      - Map gaps against the catalog
+      - Nominate or commission assets
+      - Review the portfolio each quarter
+  - id: submit-to-publish
+    name: Submit to Publish
+    inspiredBy: Requirement to Deploy
+    summary: Turn something that worked once into an asset anyone can run.
+    steps:
+      - Submit through the issue form
+      - Automated intake checks
+      - Moderator triage and listing
+      - Package with the Copilot agent
+      - Smoke-test on the console
+      - Two moderator approvals
+  - id: request-to-deliver
+    name: Request to Deliver
+    inspiredBy: Request to Fulfill
+    summary: Run a session on the MicroHack console whenever it is needed.
+    steps:
+      - Request a session
+      - Schedule with a runtime owner
+      - Deploy ahead and pause costs
+      - Resume on the day with Copilot and the az CLI
+      - Deliver
+      - Tear down and reconcile cost
+  - id: drift-to-refresh
+    name: Drift to Refresh
+    inspiredBy: Detect to Correct
+    summary: Keep assets current as products, models and SKUs change.
+    steps:
+      - Weekly freshness scan
+      - Drift detected or reported
+      - Owner triages
+      - Refresh, remix, deprecate or retire
+
+roles:
+  - id: portfolio-lead
+    name: Portfolio lead
+    summary: Owns the portfolio and the rules. Breaks ties, runs the quarterly review and approves emergency unlisting.
+    people: [Natethebuilder]
+    interim: true
+  - id: moderator
+    name: Catalog moderators
+    summary: Decide what comes in and what goes out. Triage within five working days, two approvals per promotion, and can unlist in an emergency.
+    people: []
+    minimum: 2
+  - id: runtime-owner
+    name: Runtime owners
+    summary: Run the MicroHack environment. Schedule events, watch quota and cost, fix provisioning mishaps and make sure every lab is torn down.
+    people: []
+    minimum: 2
+  - id: hub-maintainer
+    name: Hub maintainer
+    summary: Keeps the catalog site, schema, workflows and packager working.
+    people: [Natethebuilder]
+    interim: true
+  - id: asset-owner
+    name: Asset owner and backup
+    summary: Keep one asset working and current, answer drift reports and sign off on deliveries.
+  - id: contributor
+    name: Contributor
+    summary: Submits, refreshes or remixes assets through issues and pull requests.
+  - id: session-lead
+    name: Session lead
+    summary: Requests a delivery for an audience, runs it and reports how it went.
+  - id: coach
+    name: Coach
+    summary: Supports participants during a session using the walkthrough.
+
+raci:
+  roles: [portfolio-lead, moderator, runtime-owner, asset-owner, contributor, session-lead]
+  activities:
+    - name: Set portfolio priorities
+      assign: { portfolio-lead: A/R, moderator: C, runtime-owner: C, asset-owner: I, contributor: I, session-lead: C }
+    - name: Submit an asset
+      assign: { moderator: I, asset-owner: A, contributor: R }
+    - name: Admit or reject
+      assign: { portfolio-lead: I, moderator: A/R, runtime-owner: C, asset-owner: C, contributor: I }
+    - name: Package for the console
+      assign: { moderator: I, runtime-owner: C, asset-owner: A, contributor: R }
+    - name: Promote a lifecycle state
+      assign: { portfolio-lead: I, moderator: A/R, runtime-owner: C, asset-owner: C }
+    - name: Schedule and provision a session
+      assign: { runtime-owner: A/R, asset-owner: I, session-lead: C }
+    - name: Deliver a session
+      assign: { runtime-owner: C, asset-owner: C, session-lead: A/R }
+    - name: Fix provisioning mishaps
+      assign: { runtime-owner: A/R, asset-owner: C, session-lead: I }
+    - name: Respond to drift
+      assign: { moderator: I, runtime-owner: I, asset-owner: A/R, contributor: C }
+    - name: Deprecate or retire
+      assign: { portfolio-lead: I, moderator: A/R, runtime-owner: I, asset-owner: C, session-lead: I }
+    - name: Emergency unlist
+      assign: { portfolio-lead: A, moderator: R, runtime-owner: I, asset-owner: I }

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT4SE · IT for Solution Engineering</title>
+  <meta name="description" content="A governed, searchable catalog of reusable Solution Engineering assets, delivered on the MicroHack console.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <noscript><style>#result-count { display: none; }</style></noscript>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var theme = 'light';
+      try {
+        var stored = localStorage.getItem('it4se-theme');
+        theme = stored === 'light' || stored === 'dark' ? stored : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-mark" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="8" fill="#0F6CBD"/>
+      <rect x="7.5" y="17" width="7.5" height="7.5" rx="1.75" fill="#fff"/>
+      <rect x="17" y="17" width="7.5" height="7.5" rx="1.75" fill="#fff"/>
+      <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="1.75" fill="#fff"/>
+      <rect x="17.75" y="8.25" width="6" height="6" rx="1.25" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.2 1.6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.5 7.5 0 0 1 9.4 4.5a7.5 7.5 0 1 0 10.1 10.1z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5z"/><path d="M3.5 12.5 12 17l8.5-4.5"/><path d="M3.5 16.5 12 21l8.5-4.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 2.9 7.9 7 9.5 4.1-1.6 7-5.2 7-9.5V6l-7-3z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4L12 4z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="7.5" r="2"/><path d="M6 7.5v9M18 9.5v.5a4 4 0 0 1-4 4h-4a4 4 0 0 0-4 4"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/><path d="M7.5 7.5h.1M7.5 16.5h.1M11 7.5h6M11 16.5h6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.5 3.6 5.3 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.3-3.6-8.5s1.2-6 3.6-8.5z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5.2 8.3 4.5 4 4.5v13c4.3 0 6.5.7 8 2 1.5-1.3 3.7-2 8-2v-13c-4.3 0-6.5.7-8 2z"/><path d="M12 6.5v13"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5.5h16M7 12h10M10 18.5h4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8L14 3.5z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13 7 4 4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h11.5l-2.5 4 2.5 4H5.5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3.5h6M10 3.5v5.3L4.7 17.9A1.7 1.7 0 0 0 6.2 20.5h11.6a1.7 1.7 0 0 0 1.5-2.6L14 8.8V3.5"/><path d="M7.4 14.5h9.2"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4.5M8 20.5h8M7 12l3-3 2.5 2.5L17 7"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.5L12 14 2.5 9.5z"/><path d="M6.5 11.5v4.3c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.3M21.5 9.5V15"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M10 9v6l5-3-5-3z"/></symbol>
+    <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18M6.5 6.8h.1M9 6.8h.1"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="IT4SE home">
+        <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#i-mark"></use></svg>
+        <span class="brand-name">IT4SE</span>
+        <span class="brand-sub">IT for Solution Engineering</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="#catalog">Catalog</a>
+        <a href="#how">How it works</a>
+        <a href="#governance">Governance</a>
+        <a href="#roles">Roles</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <svg class="icon icon-moon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
+          <svg class="icon icon-sun" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg>
+        </button>
+        <a class="button button-primary" data-repo-path="issues/new?template=submit-asset.yml" href="https://github.com/Natethebuilder/it4se/issues/new?template=submit-asset.yml">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg>
+          <span>Submit an asset</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">IT for Solution Engineering</p>
+        <h1 id="hero-title">Reusable Solution Engineering assets, governed and ready to deliver.</h1>
+        <p class="lede">Labs, workshops, bootcamps, demos, tools, building blocks and skills that worked in the field. Moderators review them, owners keep them current, and the MicroHack console runs them whenever a session is needed.</p>
+        <form class="search" role="search" id="search-form" action="#catalog">
+          <label class="visually-hidden" for="search">Search the catalog</label>
+          <svg class="icon search-icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+          <input id="search" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name, product, owner or topic">
+          <button class="search-clear" id="search-clear" type="button" aria-label="Clear search" hidden>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>
+          </button>
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </form>
+        <dl class="stats" id="stats"></dl>
+      </div>
+    </section>
+
+    <section class="section catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="wrap">
+        <div class="catalog-head">
+          <div>
+            <h2 id="catalog-title">Catalog</h2>
+            <p class="result-count" id="result-count" aria-live="polite">Loading the catalog…</p>
+            <noscript><p class="result-count">Search and filters need JavaScript. Browse the manifests in <a href="https://github.com/Natethebuilder/it4se/tree/main/catalog/assets">catalog/assets</a> instead.</p></noscript>
+          </div>
+          <div class="catalog-tools">
+            <button class="button button-quiet filters-toggle" id="filters-toggle" type="button" aria-controls="filters" aria-expanded="false">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-filter"></use></svg>
+              <span>Filters</span><span class="filters-toggle-count" id="filters-toggle-count"></span>
+            </button>
+            <label class="sort">
+              <span>Sort</span>
+              <select id="sort">
+                <option value="match">Best match</option>
+                <option value="verified">Recently verified</option>
+                <option value="title">Title A–Z</option>
+                <option value="duration">Shortest first</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="chips" id="chips" hidden></div>
+        <div class="catalog-layout">
+          <aside class="filters" id="filters" aria-label="Filters">
+            <div class="filters-head">
+              <h3>Filter</h3>
+              <button class="link-button" id="clear-all" type="button" hidden>Clear all</button>
+            </div>
+            <div id="facets"></div>
+          </aside>
+          <div class="results-wrap">
+            <ul class="results" id="results" role="list"></ul>
+            <div class="empty" id="empty" hidden>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+              <h3>No assets match</h3>
+              <p>Try fewer filters or a broader search. If it does not exist yet, submit it.</p>
+              <div class="empty-actions">
+                <button class="button button-quiet" id="empty-clear" type="button">Clear filters</button>
+                <a class="button button-primary" data-repo-path="issues/new?template=submit-asset.yml" href="https://github.com/Natethebuilder/it4se/issues/new?template=submit-asset.yml">Submit an asset</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">Four value streams, borrowed from IT4IT</h2>
+          <p class="lede">IT4IT organises IT around value streams. IT4SE applies the same idea to field assets: decide what the portfolio needs, turn what worked once into something anyone can run, deliver it on demand and keep it current.</p>
+        </header>
+        <ol class="streams" id="streams" role="list"></ol>
+
+        <div class="panels">
+          <article class="panel" id="runtime-panel">
+            <div class="panel-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"></use></svg></div>
+            <h3>Delivered on the MicroHack console</h3>
+            <p>Sessions run on <a id="runtime-link" href="https://netherlands.microhack.cloud">netherlands.microhack.cloud</a>. A console-ready asset ships a content pack: one folder per lab, a coach walkthrough and lab automation hooks that deploy ahead of the day, pause what costs money and tear everything down afterwards.</p>
+            <p class="panel-links">
+              <a id="contract-link" href="https://github.com/microsoft/MicroHack/blob/main/99-MicroHack-Template/labautomation/README.md">Console contract <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              <a data-repo-path="issues/new?template=request-session.yml" href="https://github.com/Natethebuilder/it4se/issues/new?template=request-session.yml">Request a session <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></a>
+            </p>
+          </article>
+          <article class="panel">
+            <div class="panel-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"></use></svg></div>
+            <h3>Packaged by a Copilot agent</h3>
+            <p>The MicroHack packager reads an asset's codebase, writes the content pack the console expects and runs the contract checker. Install the plugin once, then start the agent in the asset's repository.</p>
+            <div class="code-block">
+              <code id="install-cmd">copilot plugin install Natethebuilder/it4se:plugins/it4se</code>
+              <button class="icon-button copy-button" type="button" data-copy="#install-cmd" aria-label="Copy install command">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg>
+              </button>
+            </div>
+            <div class="code-block">
+              <code id="agent-cmd">copilot --agent microhack-packager</code>
+              <button class="icon-button copy-button" type="button" data-copy="#agent-cmd" aria-label="Copy agent command">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg>
+              </button>
+            </div>
+            <p class="panel-links">
+              <a data-repo-path="blob/main/docs/microhack-packaging.md" href="https://github.com/Natethebuilder/it4se/blob/main/docs/microhack-packaging.md">Packaging guide <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></a>
+            </p>
+          </article>
+        </div>
+
+        <article class="domain" id="domain" aria-labelledby="domain-title">
+          <div class="domain-intro">
+            <div class="panel-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"></use></svg></div>
+            <h3 id="domain-title">One domain, a prefix per asset</h3>
+            <p>Hosted assets such as planners and demo guides get a stable address under one hub domain, so links in decks and emails survive repository renames and moves.</p>
+            <p class="domain-apex"><span class="mono" id="domain-apex">it4se.io</span><span class="badge" id="domain-status">Proposed</span></p>
+            <p class="muted small" id="domain-note"></p>
+          </div>
+          <div class="domain-detail">
+            <div class="table-wrap">
+              <table class="table hosts">
+                <caption class="visually-hidden">Planned hostnames</caption>
+                <thead><tr><th scope="col">Address</th><th scope="col">Serves</th><th scope="col">From</th></tr></thead>
+                <tbody id="hosts"></tbody>
+              </table>
+            </div>
+            <p class="muted small" id="domain-reserved"></p>
+            <details class="alternatives">
+              <summary>Alternatives considered</summary>
+              <ul id="domain-alternatives"></ul>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="governance" aria-labelledby="governance-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Governance</p>
+          <h2 id="governance-title">What gets in, what stays and what goes</h2>
+          <p class="lede">Moderators admit assets against nine gates and promote them through five lifecycle states. A weekly freshness scan flags drift, and a retirement trigger takes an asset out before it fails in front of an audience.</p>
+        </header>
+
+        <h3 class="subhead">Lifecycle</h3>
+        <ol class="track" id="lifecycle" role="list"></ol>
+        <div class="promotions" id="promotions"></div>
+
+        <h3 class="subhead">Admission gates</h3>
+        <ol class="gates" id="gates" role="list"></ol>
+
+        <h3 class="subhead">Retirement triggers</h3>
+        <div class="table-wrap">
+          <table class="table triggers-table">
+            <caption class="visually-hidden">Retirement triggers</caption>
+            <thead><tr><th scope="col">Trigger</th><th scope="col">When</th><th scope="col">Action</th></tr></thead>
+            <tbody id="triggers"></tbody>
+          </table>
+        </div>
+        <p class="section-more">
+          <a data-repo-path="blob/main/docs/governance.md" href="https://github.com/Natethebuilder/it4se/blob/main/docs/governance.md">Read the governance rules <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></a>
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="roles" aria-labelledby="roles-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Roles</p>
+          <h2 id="roles-title">Who does what</h2>
+          <p class="lede">Moderators decide what comes in and what goes out. Runtime owners keep the MicroHack environment healthy and fix provisioning mishaps. Every asset has an owner and a backup.</p>
+        </header>
+        <ul class="roles" id="roles-grid" role="list"></ul>
+
+        <h3 class="subhead">Responsibilities</h3>
+        <div class="table-wrap">
+          <table class="table raci" id="raci">
+            <caption class="visually-hidden">Responsibility matrix</caption>
+          </table>
+        </div>
+        <p class="raci-legend"><span><b>R</b> Responsible</span><span><b>A</b> Accountable</span><span><b>C</b> Consulted</span><span><b>I</b> Informed</span></p>
+        <p class="section-more">
+          <a data-repo-path="blob/main/docs/roles.md" href="https://github.com/Natethebuilder/it4se/blob/main/docs/roles.md">Roles and how to join <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="IT4SE home">
+          <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#i-mark"></use></svg>
+          <span class="brand-name">IT4SE</span>
+        </a>
+        <p>Reusable Solution Engineering assets, governed and ready to deliver.</p>
+        <p class="muted small" id="generated"></p>
+      </div>
+      <nav aria-labelledby="footer-docs">
+        <h2 id="footer-docs">Docs</h2>
+        <ul role="list">
+          <li><a data-repo-path="blob/main/docs/governance.md" href="https://github.com/Natethebuilder/it4se/blob/main/docs/governance.md">Governance</a></li>
+          <li><a data-repo-path="blob/main/docs/roles.md" href="https://github.com/Natethebuilder/it4se/blob/main/docs/roles.md">Roles</a></li>
+          <li><a data-repo-path="blob/main/docs/operating-model.md" href="https://github.com/Natethebuilder/it4se/blob/main/docs/operating-model.md">Operating model</a></li>
+          <li><a data-repo-path="blob/main/docs/microhack-packaging.md" href="https://github.com/Natethebuilder/it4se/blob/main/docs/microhack-packaging.md">MicroHack packaging</a></li>
+          <li><a data-repo-path="blob/main/docs/domains.md" href="https://github.com/Natethebuilder/it4se/blob/main/docs/domains.md">Domains</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-contribute">
+        <h2 id="footer-contribute">Contribute</h2>
+        <ul role="list">
+          <li><a data-repo-path="issues/new?template=submit-asset.yml" href="https://github.com/Natethebuilder/it4se/issues/new?template=submit-asset.yml">Submit an asset</a></li>
+          <li><a data-repo-path="issues/new?template=request-session.yml" href="https://github.com/Natethebuilder/it4se/issues/new?template=request-session.yml">Request a session</a></li>
+          <li><a data-repo-path="issues/new?template=report-drift.yml" href="https://github.com/Natethebuilder/it4se/issues/new?template=report-drift.yml">Report drift</a></li>
+          <li><a data-repo-path="security/advisories/new" href="https://github.com/Natethebuilder/it4se/security/advisories/new">Report a security issue</a></li>
+          <li><a data-repo-path="" href="https://github.com/Natethebuilder/it4se">Repository</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap legal">
+      <p>IT4IT is a trademark of The Open Group. IT4SE borrows its value-stream idea and is not affiliated with or endorsed by The Open Group.</p>
+    </div>
+  </footer>
+
+  <dialog class="sheet" id="asset-dialog" aria-labelledby="asset-title">
+    <div class="sheet-bar">
+      <span class="sheet-crumb" id="asset-crumb">Asset</span>
+      <button class="icon-button" id="asset-close" type="button" aria-label="Close">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="asset-body"></div>
+  </dialog>
+</body>
+</html>

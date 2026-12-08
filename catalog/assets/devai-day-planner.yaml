@@ -1,0 +1,43 @@
+slug: devai-day-planner
+title: DevAI Day Planner
+summary: Scheduling app for DevAI Days with GitHub sign-in, derived from the AI Adoption Series Planner.
+description: >-
+  Shares the adoption planner's React, Express and PostgreSQL stack and its Azure
+  deployment and keep-alive workflows, and adds GitHub sign-in and DevAI-specific
+  scheduling.
+type: tool
+lifecycle: incubating
+visibility: internal
+owners:
+  primary: Natethebuilder
+  confirmed: true
+source:
+  repo: Natethebuilder/dev-ai-day-planner
+  license: none
+audience:
+  personas: [Event organizers, Solution Engineers]
+products: [GitHub, Azure App Service, Azure Database for PostgreSQL]
+tags: [planning, events, react, express, postgresql, github-auth]
+delivery:
+  modes: [hosted-tool]
+  microhack:
+    status: not-applicable
+hosting:
+  subdomain: devai
+  target: app-service
+  status: planned
+derivedFrom: ai-adoption-planner
+dependencies:
+  - name: Azure App Service
+    kind: azure-service
+  - name: Azure Database for PostgreSQL
+    kind: azure-service
+  - name: Node.js LTS
+    kind: runtime
+admission:
+  status: nominated
+  date: "2026-12-08"
+knownGaps:
+  - Public-safe review pending before the source is shared more widely.
+  - No licence in the source repository yet.
+  - Shares most of its code with the AI Adoption Series Planner. A single planner with event profiles would halve the upkeep.

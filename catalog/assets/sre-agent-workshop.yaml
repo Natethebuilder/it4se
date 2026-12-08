@@ -1,0 +1,63 @@
+slug: sre-agent-workshop
+title: Azure SRE Agent workshop
+summary: Eight incident capsules that inject real faults into Azure workloads for Azure SRE Agent to investigate.
+description: >-
+  Each capsule is scripted end to end in a scenario.yaml (setup, inject, validate,
+  cleanup), so facilitators can pick capsules to fit the time and the audience.
+  Two capsules continue the incident by handing it over to the GitHub Copilot
+  coding agent and Azure Boards.
+type: workshop
+lifecycle: incubating
+visibility: public
+owners:
+  primary: JoranBergfeld
+  backup: verboompj
+  confirmed: false
+source:
+  repo: JoranBergfeld/sre-agent-workshop
+  license: none
+audience:
+  personas: [SREs, Platform engineers, Solution Engineers]
+  level: mixed
+durationMinutes: 235
+modules:
+  - { id: cpu-runaway, title: CPU Runaway, minutes: 20, level: beginner }
+  - { id: iis-app-pool, title: IIS App Pool Failure, minutes: 20, level: beginner }
+  - { id: cloud-agent-handover, title: SRE Agent to Copilot Handover, minutes: 20, level: beginner }
+  - { id: arc-disk-pressure, title: Arc-Enabled Server Disk Pressure, minutes: 45, level: intermediate }
+  - { id: azure-boards-copilot-handover, title: Azure Boards Copilot Handover, minutes: 45, level: intermediate }
+  - { id: cosmos-rbac-removal, title: Cosmos DB RBAC Removal, minutes: 25, level: intermediate }
+  - { id: vm-size-retirement, title: VM Size Retirement (SKU Discontinuation), minutes: 30, level: intermediate }
+  - { id: workload-identity-break, title: Workload Identity Break, minutes: 30, level: advanced }
+products:
+  - Azure SRE Agent
+  - Azure Virtual Machines
+  - Azure App Service
+  - Azure Arc
+  - Azure Functions
+  - Azure Service Bus
+  - Azure Kubernetes Service
+  - Azure Cosmos DB
+  - GitHub Copilot coding agent
+  - Azure Boards
+tags: [sre, incident-response, aiops, fault-injection]
+delivery:
+  modes: [instructor-led, self-paced]
+  microhack:
+    status: not-started
+hosting:
+  subdomain: sre
+  target: github-pages
+  status: planned
+dependencies:
+  - name: Azure SRE Agent
+    kind: azure-service
+  - name: Azure Arc
+    kind: azure-service
+admission:
+  status: nominated
+  date: "2026-12-08"
+knownGaps:
+  - No licence in the source repository yet.
+  - Not packaged for the console yet. Capsule setup and cleanup map onto deploy-lab; fault injection stays with the facilitator.
+  - Owners proposed from commit history and not yet confirmed.

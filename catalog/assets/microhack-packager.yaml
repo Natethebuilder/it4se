@@ -1,0 +1,36 @@
+slug: microhack-packager
+title: MicroHack packager for Copilot CLI
+summary: A GitHub Copilot CLI agent and skill that read an asset's codebase and package it as a MicroHack console content pack.
+description: >-
+  The agent surveys the source repository, proposes a mapping onto the console's
+  content-pack layout, writes the challenges, walkthrough and labautomation hooks,
+  and checks the result with Test-ContentPack.ps1 and a Bicep build. It never
+  deploys without approval, and it finishes with the catalog manifest block.
+type: skill
+lifecycle: incubating
+visibility: public
+owners:
+  primary: Natethebuilder
+  confirmed: true
+source:
+  repo: Natethebuilder/it4se
+  paths: [plugins/it4se]
+  license: MIT
+audience:
+  personas: [Asset authors, Solution Engineers]
+  level: intermediate
+products: [GitHub Copilot CLI, MicroHack console]
+tags: [packaging, copilot-cli, agent, labautomation]
+delivery:
+  modes: [self-paced]
+  microhack:
+    status: not-applicable
+admission:
+  status: admitted
+  decidedBy: [Natethebuilder]
+  date: "2026-12-08"
+  note: Admitted by the interim portfolio lead to bootstrap the hub. Re-review once two moderators are named.
+links:
+  guide: https://github.com/Natethebuilder/it4se/blob/main/docs/microhack-packaging.md
+knownGaps:
+  - Not yet piloted end to end on a real asset. Woodgrove Transfers is the suggested first pilot.

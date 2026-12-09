@@ -41,3 +41,6 @@ knownGaps:
   - Public-safe review pending before the source is shared more widely.
   - No licence in the source repository yet.
   - Owners proposed from commit history and not yet confirmed.
+media:
+  cover: media/ai-adoption-planner.webp
+  alt: "Abstract planner grid for a multi-session AI adoption series, marked internal."

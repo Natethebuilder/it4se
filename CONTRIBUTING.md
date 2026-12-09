@@ -30,6 +30,7 @@ Each asset is one file, `catalog/assets/<slug>.yaml`, and the file name must mat
 | Remix | Add a new manifest with `derivedFrom: <original-slug>`. |
 | Supersede | Set `supersededBy: <new-slug>` on the old asset and deprecate it. |
 | Lifecycle change | Follow [governance](docs/governance.md#lifecycle). Promotions need two moderator approvals and linked evidence. |
+| Add or replace a cover | Save a 1600×1000 WebP as `site/media/<slug>.webp`, then set `media.cover` and a `media.alt` that describes the image. |
 
 ## Changing the rules
 

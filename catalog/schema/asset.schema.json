@@ -185,6 +185,15 @@
         "video": { "type": "string", "format": "uri" },
         "deck": { "type": "string", "format": "uri" }
       }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cover", "alt"],
+      "properties": {
+        "cover": { "type": "string", "pattern": "^media/[a-z0-9-]+\\.(webp|png|jpg)$" },
+        "alt": { "type": "string", "minLength": 10, "maxLength": 200 }
+      }
     }
   },
   "allOf": [

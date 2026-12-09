@@ -60,3 +60,6 @@ knownGaps:
   - No licence in the source repository yet.
   - Lab durations are not stated in the Readme.
   - Backup owner proposed and not yet confirmed.
+media:
+  cover: media/agentic-data-bootcamp.webp
+  alt: "Taxi Zone Action Center, the Rayfin app built in lab 02: a NYC taxi-zone revenue map with KPI cards."

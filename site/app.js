@@ -140,6 +140,7 @@ const state = {
   sort: 'match',
   filters: new Map(),
   showAll: new Set(),
+  view: 'grid',
 };
 
 let lifecycle = new Map();
@@ -166,12 +167,20 @@ const el = {
   body: $('#asset-body'),
   crumb: $('#asset-crumb'),
   close: $('#asset-close'),
+  typeTabs: $('#type-tabs'),
+  viewGrid: $('#view-grid'),
+  viewIndex: $('#view-index'),
 };
 
 const lcName = (id) => lifecycle.get(id)?.name ?? LC_FALLBACK[id] ?? cap(id);
 const consoleStatus = (asset) => asset.delivery?.microhack?.status ?? 'not-applicable';
 const typeInfo = (type) => TYPES[type] ?? { label: cap(type), icon: 'layers' };
 const ownersOf = (asset) => [asset.owners?.primary, asset.owners?.backup].filter((h) => typeof h === 'string' && HANDLE.test(h));
+
+const COVER = /^media\/[a-z0-9-]+\.(?:webp|png|jpg)$/;
+const coverOf = (asset) => (typeof asset?.media?.cover === 'string' && COVER.test(asset.media.cover)
+  ? { src: asset.media.cover, alt: String(asset.media.alt ?? '') }
+  : null);
 
 const badge = (html, tone = '', iconName = '') =>
   `<span class="badge${tone ? ` badge-${tone}` : ''}">${iconName ? icon(iconName) : ''}${html}</span>`;
@@ -317,6 +326,7 @@ function writeUrl() {
     for (const value of state.filters.get(facet.id) ?? []) params.append(facet.id, value);
   }
   if (state.sort !== 'match') params.set('sort', state.sort);
+  if (state.view === 'index') params.set('view', 'index');
   const search = params.toString();
   const next = `${location.pathname}${search ? `?${search}` : ''}${location.hash}`;
   if (next !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(history.state, '', next);
@@ -332,12 +342,21 @@ function readUrl() {
   }
   const sort = params.get('sort');
   state.sort = sort && Object.hasOwn(SORTS, sort) ? sort : 'match';
+  state.view = params.get('view') === 'index' ? 'index' : 'grid';
 }
 
 /* Catalog rendering */
 
+// The type facet is driven by the tabs above the toolbar, so it stays out of the filters panel and chips.
+const inPanel = (facet) => facet.id !== 'type';
+const panelCount = () => [...state.filters].reduce((n, [id, set]) => (id === 'type' ? n : n + set.size), 0);
+const keepType = () => {
+  const type = state.filters.get('type');
+  return new Map(type ? [['type', type]] : []);
+};
+
 function renderFacets() {
-  el.facets.innerHTML = activeFacets.map((facet) => {
+  el.facets.innerHTML = activeFacets.filter(inPanel).map((facet) => {
     const extra = facet.limit && facet.options.length > facet.limit;
     const options = facet.options.map((value, i) => `
       <label class="option"${extra && i >= facet.limit ? ' data-extra' : ''}>
@@ -387,7 +406,7 @@ function renderChips() {
   const chips = [];
   const q = state.q.trim();
   if (q) chips.push(chip('data-chip="q"', `Clear search “${q}”`, 'Search', q));
-  for (const facet of activeFacets) {
+  for (const facet of activeFacets.filter(inPanel)) {
     for (const value of state.filters.get(facet.id) ?? []) {
       const name = facet.name(value);
       chips.push(chip(`data-chip="${facet.id}" data-value="${esc(value)}"`, `Remove filter ${facet.label}: ${name}`, facet.label, name));
@@ -398,42 +417,169 @@ function renderChips() {
   el.chips.hidden = !chips.length;
 }
 
-function card(asset) {
-  const type = typeInfo(asset.type);
-  const status = consoleStatus(asset);
-  const meta = [];
-  const duration = fmtDuration(asset.durationMinutes);
-  if (duration) meta.push(`<li>${icon('clock')}${esc(duration)}</li>`);
-  if (asset.modules?.length) meta.push(`<li>${icon('layers')}${plural(asset.modules.length, 'module')}</li>`);
-  if (status === 'ready') meta.push(`<li class="console-ok">${icon('check')}Console-ready</li>`);
-  else if (status === 'packaging') meta.push(`<li class="console-warn">${icon('clock')}Packaging</li>`);
-  if (asset.visibility === 'internal') meta.push(`<li>${icon('lock')}Internal</li>`);
+const metaLine = (asset) => [
+  typeInfo(asset.type).label,
+  asset.modules?.length ? plural(asset.modules.length, 'module') : '',
+  fmtDuration(asset.durationMinutes),
+  asset.visibility === 'internal' ? 'Internal' : '',
+].filter(Boolean).map(esc).join(' · ');
 
-  const products = asset.products ?? [];
-  const tags = products.slice(0, 3).map((p) => `<span class="tag">${esc(p)}</span>`);
-  if (products.length > 3) {
-    tags.push(`<span class="tag tag-muted">+${products.length - 3}<span class="visually-hidden"> more products</span></span>`);
-  }
+function card(asset, i = 0) {
+  const status = consoleStatus(asset);
+  const cover = coverOf(asset);
   const owners = ownersOf(asset);
+  const foot = [lcBadge(asset.lifecycle)];
+  if (status === 'ready') {
+    // In the grid the cover sticker already says this, so the badge only shows in the index view.
+    const ready = badge('Console ready', 'ok', 'check');
+    foot.push(cover ? `<span class="card-ready">${ready}</span>` : ready);
+  } else if (status === 'packaging') {
+    foot.push(badge('Packaging', 'warn', 'clock'));
+  }
+  const ownerText = owners.length ? `Owners: ${owners.join(', ')}` : 'Owner needed';
 
   return `<li>
     <article class="card">
-      <div class="card-top">
-        <span class="type-tile">${icon(type.icon)}</span>
-        <span class="card-type">${esc(type.label)}</span>
-        ${lcBadge(asset.lifecycle)}
-      </div>
-      <h3 class="card-title"><a href="#/asset/${esc(asset.slug)}" data-asset="${esc(asset.slug)}">${esc(asset.title)}</a></h3>
-      <p class="card-summary">${esc(asset.summary)}</p>
-      ${meta.length ? `<ul class="card-meta">${meta.join('')}</ul>` : ''}
-      ${tags.length ? `<div class="tags">${tags.join('')}</div>` : ''}
-      <div class="card-foot">
-        <span class="avatars">${owners.map((h) => avatar(h)).join('')}</span>
-        <span class="card-owner">${owners.length ? owners.map(esc).join(', ') : 'Owner needed'}</span>
+      ${cover ? `<figure class="card-cover">
+        <img src="${esc(cover.src)}" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+        ${status === 'ready' ? '<span class="sticker">Runs on MicroHack</span>' : ''}
+      </figure>` : `<div class="card-cover card-cover-empty" aria-hidden="true"><span class="type-tile">${icon(typeInfo(asset.type).icon)}</span>${esc(typeInfo(asset.type).label)}</div>`}
+      <div class="card-body">
+        <p class="card-meta">${pad(i + 1)} · ${metaLine(asset)}</p>
+        <h3 class="card-title"><a href="#/asset/${esc(asset.slug)}" data-asset="${esc(asset.slug)}">${esc(asset.title)}</a></h3>
+        <p class="card-summary">${esc(asset.summary)}</p>
+        <div class="card-foot">
+          ${foot.join('')}
+          <span class="avatars" title="${esc(ownerText)}">${owners.map((h) => avatar(h)).join('')}<span class="visually-hidden">${esc(ownerText)}</span></span>
+        </div>
       </div>
     </article>
   </li>`;
 }
+
+/* Type tabs sit above the toolbar and drive the type facet. */
+
+function renderTypeTabs() {
+  const facet = activeFacets.find((f) => f.id === 'type');
+  el.typeTabs.hidden = !facet;
+  if (!facet) return;
+  const tab = (value, label) => `<button type="button" class="type-tab" data-type="${esc(value)}" aria-pressed="false">${esc(label)}<span class="tab-count"></span></button>`;
+  el.typeTabs.innerHTML = tab('', 'All') + facet.options.map((v) => tab(v, `${typeInfo(v).label}s`)).join('');
+}
+
+function updateTypeTabs(pool) {
+  if (el.typeTabs.hidden) return;
+  const selected = state.filters.get('type');
+  const counts = new Map();
+  let all = 0;
+  for (const asset of pool) {
+    if (!matches(asset, 'type')) continue;
+    all += 1;
+    for (const value of asset._f.type) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  for (const button of $$('.type-tab', el.typeTabs)) {
+    const value = button.dataset.type;
+    const n = value ? counts.get(value) ?? 0 : all;
+    const pressed = value ? Boolean(selected?.has(value)) : !selected?.size;
+    button.setAttribute('aria-pressed', String(pressed));
+    button.disabled = !n && !pressed;
+    button.querySelector('.tab-count').innerHTML = `<span class="visually-hidden">, </span>${n}`;
+  }
+}
+
+/* Covers resolve from coarse pixel blocks to the full image the first time they scroll into view. */
+
+const mosaic = (() => {
+  const enabled = 'IntersectionObserver' in window
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    && Boolean(document.createElement('canvas').getContext?.('2d'));
+  const revealed = new Set();
+  if (!enabled) return { observe() {} };
+  document.documentElement.classList.add('js-mosaic');
+
+  const show = (figure, src) => {
+    figure.querySelector('canvas')?.remove();
+    figure.classList.add('is-shown');
+    revealed.add(src);
+  };
+
+  const play = (figure) => {
+    const img = figure.querySelector('img');
+    const src = img.getAttribute('src');
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(fallback);
+      show(figure, src);
+    };
+    const fallback = setTimeout(finish, 2000);
+    const run = () => {
+      const w = figure.clientWidth;
+      const h = figure.clientHeight;
+      if (done || !w || !h || !img.naturalWidth) {
+        finish();
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.setAttribute('aria-hidden', 'true');
+      figure.append(canvas);
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const sw = w / scale;
+      const sh = h / scale;
+      const sx = (img.naturalWidth - sw) / 2;
+      const steps = [32, 16, 8, 4];
+      const small = document.createElement('canvas');
+      const sctx = small.getContext('2d');
+      let n = 0;
+      const frame = () => {
+        if (done || n >= steps.length) {
+          finish();
+          return;
+        }
+        const block = steps[n];
+        small.width = Math.max(1, Math.ceil(w / block));
+        small.height = Math.max(1, Math.ceil(h / block));
+        sctx.drawImage(img, sx, 0, sw, sh, 0, 0, small.width, small.height);
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(small, 0, 0, small.width, small.height, 0, 0, w, h);
+        n += 1;
+        setTimeout(frame, 90);
+      };
+      frame();
+    };
+    if (img.complete && img.naturalWidth) run();
+    else {
+      img.addEventListener('load', run, { once: true });
+      img.addEventListener('error', finish, { once: true });
+    }
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      io.unobserve(entry.target);
+      play(entry.target);
+    }
+  }, { rootMargin: '0px 0px -10% 0px' });
+
+  return {
+    // render() replaces every card, so the previous targets are gone and can be dropped.
+    observe(root) {
+      io.disconnect();
+      if (root.classList.contains('is-index')) return;
+      for (const figure of $$('.card-cover', root)) {
+        const src = figure.querySelector('img')?.getAttribute('src');
+        if (!src || revealed.has(src)) figure.classList.add('is-shown');
+        else io.observe(figure);
+      }
+    },
+  };
+})();
 
 function syncSearch() {
   if (el.search.value !== state.q) el.search.value = state.q;
@@ -446,22 +592,29 @@ function render() {
   if (!state.data) return;
   const { pool, scores } = searchPool();
   const shown = pool.filter((asset) => matches(asset)).sort(SORTS[state.sort](scores));
+  const index = state.view === 'index';
   el.results.innerHTML = shown.map(card).join('');
+  el.results.classList.toggle('is-index', index);
   el.results.hidden = !shown.length;
   el.empty.hidden = shown.length > 0;
+  el.viewGrid.setAttribute('aria-pressed', String(!index));
+  el.viewIndex.setAttribute('aria-pressed', String(index));
+  updateTypeTabs(pool);
   updateFacets(pool);
   renderChips();
 
   const q = state.q.trim();
   const filters = filterCount();
+  const panel = panelCount();
   const total = state.assets.length;
   const base = !q && !filters ? plural(total, 'asset') : `${shown.length} of ${plural(total, 'asset')}`;
   el.count.textContent = q ? `${base} for “${q}”` : base;
-  el.clearAll.hidden = !filters;
-  el.filtersCount.textContent = filters ? String(filters) : '';
-  el.filtersToggle.setAttribute('aria-label', filters ? `Filters, ${filters} selected` : 'Filters');
+  el.clearAll.hidden = !panel;
+  el.filtersCount.textContent = panel ? String(panel) : '';
+  el.filtersToggle.setAttribute('aria-label', panel ? `Filters, ${panel} selected` : 'Filters');
   el.emptyClear.textContent = q && filters ? 'Clear search and filters' : q ? 'Clear search' : 'Clear filters';
   el.sort.value = state.sort;
+  mosaic.observe(el.results);
   writeUrl();
 }
 
@@ -541,7 +694,7 @@ el.chips.addEventListener('click', (event) => {
   const index = $$('.chip', el.chips).indexOf(button);
   if (button.hasAttribute('data-clear-all')) {
     clearSearch();
-    state.filters = new Map();
+    state.filters = keepType();
   } else if (button.dataset.chip === 'q') {
     clearSearch();
   } else {
@@ -556,10 +709,27 @@ el.chips.addEventListener('click', (event) => {
 });
 
 el.clearAll.addEventListener('click', () => {
-  state.filters = new Map();
+  state.filters = keepType();
   render();
   el.facets.querySelector('input:not(:disabled)')?.focus();
 });
+
+el.typeTabs.addEventListener('click', (event) => {
+  const button = event.target.closest('.type-tab');
+  if (!button || button.disabled) return;
+  const value = button.dataset.type;
+  if (value) state.filters.set('type', new Set([value]));
+  else state.filters.delete('type');
+  render();
+});
+
+for (const [button, view] of [[el.viewGrid, 'grid'], [el.viewIndex, 'index']]) {
+  button.addEventListener('click', () => {
+    if (state.view === view) return;
+    state.view = view;
+    render();
+  });
+}
 
 el.emptyClear.addEventListener('click', () => {
   clearSearch();
@@ -605,7 +775,9 @@ function sheetHeader(asset) {
   if (asset.visibility === 'internal') badges.push(badge('Internal', '', 'lock'));
   const admission = ADMISSION[asset.admission?.status];
   if (admission) badges.push(badge(esc(admission.label), admission.tone, 'shield'));
+  const cover = coverOf(asset);
   return `
+    ${cover ? `<figure class="sheet-cover"><img src="${esc(cover.src)}" alt="${esc(cover.alt)}" width="1600" height="1000" decoding="async"></figure>` : ''}
     <div class="sheet-type"><span class="type-tile">${icon(type.icon)}</span>${esc(type.label)}</div>
     <h2 id="asset-title" tabindex="-1">${esc(asset.title)}</h2>
     <p class="sheet-summary">${esc(asset.summary)}</p>
@@ -809,7 +981,7 @@ function consoleSection(asset) {
   const cost = costOf(asset);
   if (status === 'not-started' && !rows.some(([, v]) => v) && !cost) return '';
   const body = dl([['Status', badge(esc(info.label), info.tone, info.icon)], ...rows]) + (cost ? estimatorHtml() : '');
-  return section('MicroHack console', 'server', `<div class="box">${body}</div>`);
+  return section('Run it on MicroHack', 'server', `<div class="box">${body}</div>`);
 }
 
 function ownersSection(asset) {
@@ -909,23 +1081,26 @@ function sourceSection(asset) {
 }
 
 function sheetHtml(asset) {
-  return [
+  const main = [
     sheetHeader(asset),
     sheetActions(asset),
     nextStep(asset),
     deprecationNotice(asset),
     asset.description ? `<div class="sheet-description">${paragraphs(asset.description)}</div>` : '',
-    section('At a glance', 'layers', facts(asset)),
     section('Modules', 'book', modulesList(asset)),
-    consoleSection(asset),
-    ownersSection(asset),
-    lineageSection(asset),
-    dependenciesSection(asset),
     gapsSection(asset),
-    admissionSection(asset),
-    hostingSection(asset),
+    dependenciesSection(asset),
+    lineageSection(asset),
+  ];
+  const side = [
+    consoleSection(asset),
+    section('At a glance', 'layers', facts(asset)),
+    ownersSection(asset),
     sourceSection(asset),
-  ].join('');
+    hostingSection(asset),
+    admissionSection(asset),
+  ];
+  return `<div class="sheet-main">${main.join('')}</div><aside class="sheet-side" aria-label="Details">${side.join('')}</aside>`;
 }
 
 /* Routing and the asset dialog */
@@ -940,7 +1115,7 @@ function openAsset(asset) {
   openSlug = asset.slug;
   el.body.innerHTML = sheetHtml(asset);
   el.body.scrollTop = 0;
-  el.crumb.textContent = `${typeInfo(asset.type).label} · ${asset.slug}`;
+  el.crumb.textContent = `catalog/assets/${asset.slug}.yaml`;
   wireEstimator(asset);
   if (!el.dialog.open) el.dialog.showModal();
   document.documentElement.classList.add('sheet-open');
@@ -973,6 +1148,18 @@ function syncRoute() {
   }
 }
 
+function showAsset(asset, origin) {
+  const url = `${location.pathname}${location.search}#/asset/${asset.slug}`;
+  if (el.dialog.open) {
+    history.replaceState(history.state, '', url);
+  } else {
+    lastFocus = origin ?? null;
+    history.pushState({ asset: asset.slug }, '', url);
+    dialogPushed = true;
+  }
+  openAsset(asset);
+}
+
 document.addEventListener('click', (event) => {
   const link = event.target.closest?.('a[data-asset]');
   if (!link || event.defaultPrevented || event.button !== 0) return;
@@ -980,15 +1167,7 @@ document.addEventListener('click', (event) => {
   const asset = state.bySlug.get(link.dataset.asset);
   if (!asset) return;
   event.preventDefault();
-  const url = `${location.pathname}${location.search}#/asset/${asset.slug}`;
-  if (el.dialog.open) {
-    history.replaceState(history.state, '', url);
-  } else {
-    lastFocus = link;
-    history.pushState({ asset: asset.slug }, '', url);
-    dialogPushed = true;
-  }
-  openAsset(asset);
+  showAsset(asset, link);
 });
 
 el.dialog.addEventListener('close', () => {
@@ -1053,8 +1232,8 @@ function renderDomain(domain, assets) {
 
   const hosted = assets.filter((a) => a.hostname).sort((a, b) => collator.compare(a.hostname, b.hostname));
   fill('#hosts', [
-    `<tr><td><span class="mono">${esc(domain.apex)}</span></td><td>This catalog</td><td>GitHub Pages</td></tr>`,
-    ...hosted.map((a) => `<tr><td><span class="mono">${esc(a.hostname)}</span></td><td>${assetLink(a)}</td><td>${esc(TARGETS[a.hosting?.target] ?? a.hosting?.target)}</td></tr>`),
+    `<tr><td><span class="mono">${esc(domain.apex)}</span></td><td data-label="Serves">This catalog</td><td data-label="From">GitHub Pages</td></tr>`,
+    ...hosted.map((a) => `<tr><td><span class="mono">${esc(a.hostname)}</span></td><td data-label="Serves">${assetLink(a)}</td><td data-label="From">${esc(TARGETS[a.hosting?.target] ?? a.hosting?.target)}</td></tr>`),
   ].join(''));
 
   const reserved = $('#domain-reserved');
@@ -1102,7 +1281,7 @@ function renderRules(gates = [], triggers = []) {
   fill('#gates', gates.map((g, i) => `
     <li class="gate"><span class="gate-num">${pad(i + 1)}</span><h4>${esc(g.name)}</h4><p>${esc(g.rule)}</p></li>`).join(''));
   fill('#triggers', triggers.map((t) => `
-    <tr><th scope="row">${esc(t.name)}</th><td>${esc(t.rule)}</td><td>${badge(esc(t.action), ACTION_TONE[String(t.action).toLowerCase()] ?? '')}</td></tr>`).join(''));
+    <tr><th scope="row">${esc(t.name)}</th><td data-label="When">${esc(t.rule)}</td><td data-label="Action">${badge(esc(t.action), ACTION_TONE[String(t.action).toLowerCase()] ?? '')}</td></tr>`).join(''));
 }
 
 const KEY_ROLES = new Set(['moderator', 'runtime-owner']);
@@ -1152,13 +1331,15 @@ function renderRaci(raci, roles = []) {
   table.insertAdjacentHTML('beforeend', `${head}<tbody>${rows.join('')}</tbody>`);
 }
 
+const runtimeUrl = () => safeUrl(state.data?.hub?.runtime?.url) ?? safeUrl($('a[data-runtime]')?.href);
+
 function renderLinks(hub) {
   for (const link of $$('a[data-repo-path]')) link.href = repoUrl(link.dataset.repoPath);
   const runtime = safeUrl(hub.runtime?.url);
-  const runtimeLink = $('#runtime-link');
-  if (runtime && runtimeLink) {
-    runtimeLink.href = runtime;
-    runtimeLink.textContent = new URL(runtime).host;
+  if (runtime) {
+    for (const link of $$('a[data-runtime]')) link.href = runtime;
+    const host = new URL(runtime).host;
+    for (const node of $$('[data-runtime-host]')) node.textContent = host;
   }
   const contract = safeUrl(hub.runtime?.contract);
   const contractLink = $('#contract-link');
@@ -1265,6 +1446,13 @@ document.addEventListener('keydown', (event) => {
   el.search.select();
 });
 
+document.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || event.altKey || event.shiftKey || !(event.metaKey || event.ctrlKey)) return;
+  if (event.key.toLowerCase() !== 'k' || el.dialog.open) return;
+  event.preventDefault();
+  palette.toggle();
+});
+
 document.addEventListener('error', (event) => {
   const img = event.target;
   if (!(img instanceof HTMLImageElement) || !img.classList.contains('avatar')) return;
@@ -1275,7 +1463,7 @@ document.addEventListener('error', (event) => {
   img.replaceWith(fallback);
 }, true);
 
-const searchKey = () => JSON.stringify([state.q, state.sort, [...state.filters].map(([id, values]) => [id, [...values].sort()])]);
+const searchKey = () => JSON.stringify([state.q, state.sort, state.view, [...state.filters].map(([id, values]) => [id, [...values].sort()])]);
 
 window.addEventListener('popstate', () => {
   if (!state.data) return;
@@ -1286,7 +1474,368 @@ window.addEventListener('popstate', () => {
   render();
 });
 
+/* Hero stack, ready-to-run list and build line */
+
+const readyFirst = (a, b) => (CONSOLE_RANK[consoleStatus(a)] ?? 2) - (CONSOLE_RANK[consoleStatus(b)] ?? 2) || featured(a, b);
+
+function renderHeroStack() {
+  const root = $('#hero-stack');
+  const caption = $('#hero-caption');
+  const picks = state.assets.filter((a) => coverOf(a)).sort(readyFirst).slice(0, 3);
+  if (!root || !picks.length) return;
+  const n = picks.length;
+  root.setAttribute('aria-hidden', 'true');
+  root.innerHTML = picks.map((a, i) => `
+    <a class="stack-card" data-pos="${i}" data-asset="${esc(a.slug)}" href="#/asset/${esc(a.slug)}" tabindex="-1">
+      <span class="stack-bar">${esc(a.slug)}.yaml</span>
+      <img src="${esc(coverOf(a).src)}" alt="" width="1600" height="1000" decoding="async"${i ? ' loading="lazy"' : ''}>
+    </a>`).join('');
+  const cards = $$('.stack-card', root);
+  let front = 0;
+  const paint = () => {
+    cards.forEach((card, i) => { card.dataset.pos = String((i - front + n) % n); });
+    const a = picks[front];
+    const meta = [typeInfo(a.type).label, fmtDuration(a.durationMinutes)].filter(Boolean).map(esc).join(' · ');
+    if (caption) caption.innerHTML = `<span>[${front + 1}/${n}]</span> ${assetLink(a)} <span>· ${meta}</span>`;
+  };
+  paint();
+  if (n < 2 || reducedMotion()) return;
+
+  const hero = root.closest('.hero') ?? root;
+  let paused = false;
+  hero.addEventListener('pointerenter', () => { paused = true; });
+  hero.addEventListener('pointerleave', () => { paused = false; });
+  hero.addEventListener('focusin', () => { paused = true; });
+  hero.addEventListener('focusout', (event) => {
+    if (!hero.contains(event.relatedTarget)) paused = false;
+  });
+  setInterval(() => {
+    if (paused || document.hidden) return;
+    front = (front + 1) % n;
+    paint();
+  }, 5000);
+}
+
+function renderRunReady() {
+  const list = $('#run-ready');
+  if (!list) return;
+  const ready = state.assets.filter((a) => consoleStatus(a) === 'ready').sort(featured);
+  if (!ready.length) {
+    list.innerHTML = '<li class="ready-empty">No assets are console-ready yet. Packaged assets appear here once they pass the console contract.</li>';
+    return;
+  }
+  list.innerHTML = ready.map((a) => {
+    const cover = coverOf(a);
+    const slug = esc(a.slug);
+    return `
+      <li class="ready-item">
+        ${cover ? `<img class="ready-thumb" src="${esc(cover.src)}" alt="" width="1600" height="1000" loading="lazy" decoding="async">` : '<span class="ready-thumb" aria-hidden="true"></span>'}
+        <div class="ready-body">
+          <p class="ready-meta">${metaLine(a)}</p>
+          <h4 class="ready-title">${esc(a.title)}</h4>
+          <div class="ready-actions">
+            <a class="button button-small button-primary" href="${repoUrl(`issues/new?template=request-session.yml&asset=${slug}`)}">${icon('calendar')}Request a session<span class="visually-hidden"> for ${esc(a.title)}</span></a>
+            <a class="text-link" href="#/asset/${slug}" data-asset="${slug}">Details<span class="visually-hidden"> for ${esc(a.title)}</span></a>
+          </div>
+        </div>
+      </li>`;
+  }).join('');
+}
+
+function renderBuildLine() {
+  const node = $('#build-line');
+  const date = parseDate(state.data.generatedAt);
+  if (!node || !date) return;
+  const count = Number.isFinite(state.data.stats?.assets) ? state.data.stats.assets : state.assets.length;
+  node.textContent = `--- ${pad(count)} assets indexed · last build ${DATE_FMT.format(date)} ${TIME_FMT.format(date)} UTC ---`;
+}
+
+/* Index view: a floating cover follows the pointer over each row */
+
+function wireIndexPreview() {
+  const preview = $('.index-preview');
+  const img = preview && $('img', preview);
+  if (!img || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let current = null;
+  const hide = () => {
+    preview.classList.remove('is-visible');
+    current = null;
+  };
+  el.results.addEventListener('pointermove', (event) => {
+    const card = state.view === 'index' && event.pointerType === 'mouse' ? event.target.closest('.card') : null;
+    const cover = card && $('.card-cover img', card);
+    if (!cover) {
+      hide();
+      return;
+    }
+    if (card !== current) {
+      img.src = cover.getAttribute('src');
+      current = card;
+    }
+    const w = preview.offsetWidth;
+    const h = preview.offsetHeight;
+    let x = event.clientX + 24;
+    if (x + w > innerWidth - 12) x = event.clientX - w - 24;
+    const y = Math.max(12, Math.min(event.clientY - h / 2, innerHeight - h - 12));
+    preview.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    preview.classList.add('is-visible');
+  });
+  el.results.addEventListener('pointerleave', hide);
+  window.addEventListener('scroll', hide, { passive: true });
+}
+
+/* Start menu: a command palette for sections, actions and assets */
+
+const palette = (() => {
+  const dialog = $('#palette');
+  const input = $('#palette-input');
+  const list = $('#palette-list');
+  const start = $('#start');
+  if (!dialog || !input || !list || typeof dialog.showModal !== 'function') {
+    if (start) start.hidden = true;
+    return { toggle() {} };
+  }
+
+  let visible = [];
+  let active = -1;
+  let opener = null;
+  let skipRestore = false;
+
+  const goTo = (id) => () => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (location.hash === `#${id}`) target.scrollIntoView({ block: 'start' });
+    else location.hash = id;
+  };
+  const visit = (path) => () => location.assign(repoUrl(path));
+
+  function items() {
+    const runtime = runtimeUrl();
+    const list = [
+      { group: 'Go to', label: 'Catalog', icon: 'grid', meta: 'Section', run: goTo('catalog') },
+      { group: 'Go to', label: 'Run on MicroHack', icon: 'server', meta: 'Section', run: goTo('run') },
+      { group: 'Go to', label: 'Contribute', icon: 'plus', meta: 'Section', run: goTo('contribute') },
+      { group: 'Go to', label: 'Governance', icon: 'shield', meta: 'Section', run: goTo('governance') },
+      { group: 'Go to', label: 'Roles', icon: 'users', meta: 'Section', run: goTo('roles') },
+      runtime && { group: 'Actions', label: 'Open the MicroHack console', icon: 'external', meta: new URL(runtime).host, run: () => window.open(runtime, '_blank', 'noopener') },
+      { group: 'Actions', label: 'Request a session', icon: 'calendar', meta: 'GitHub', run: visit('issues/new?template=request-session.yml') },
+      { group: 'Actions', label: 'Submit an asset', icon: 'plus', meta: 'GitHub', run: visit('issues/new?template=submit-asset.yml') },
+      { group: 'Actions', label: 'Report drift', icon: 'flag', meta: 'GitHub', run: visit('issues/new?template=report-drift.yml') },
+      { group: 'Actions', label: 'Switch theme', icon: 'moon', meta: 'Light or dark', run: () => themeToggle?.click() },
+      ...[...state.assets].sort(featured).map((a) => ({
+        group: 'Assets',
+        label: a.title,
+        icon: typeInfo(a.type).icon,
+        meta: [typeInfo(a.type).label, consoleStatus(a) === 'ready' ? 'Console ready' : ''].filter(Boolean).join(' · '),
+        keywords: [a.slug, ...(a.products ?? []), ...ownersOf(a)].join(' '),
+        run: () => showAsset(a, opener),
+      })),
+    ].filter(Boolean);
+    for (const item of list) {
+      item.name = norm(item.label);
+      item.text = norm(`${item.label} ${item.group} ${item.meta} ${item.keywords ?? ''}`);
+    }
+    return list;
+  }
+
+  let all = [];
+
+  function setActive(i, scroll = true) {
+    const options = $$('.palette-option', list);
+    options[active]?.setAttribute('aria-selected', 'false');
+    active = i;
+    const option = options[i];
+    if (!option) {
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
+    option.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', option.id);
+    if (scroll) option.scrollIntoView({ block: 'nearest' });
+  }
+
+  function update() {
+    const tokens = norm(input.value).split(' ').filter(Boolean);
+    const hits = all.filter((item) => tokens.every((t) => item.text.includes(t)));
+    // Title matches beat keyword-only matches, keeping each group contiguous so headers stay unique.
+    const named = (item) => tokens.every((t) => item.name.includes(t));
+    const groups = [...new Set(hits.map((item) => item.group))].map((name) => {
+      const members = hits.filter((item) => item.group === name);
+      const top = members.filter(named);
+      return { top: top.length > 0, items: [...top, ...members.filter((item) => !named(item))] };
+    });
+    visible = [...groups.filter((g) => g.top), ...groups.filter((g) => !g.top)].flatMap((g) => g.items);
+    active = -1;
+    if (!visible.length) {
+      list.innerHTML = '<li class="palette-empty" role="presentation">No matches. Try an asset, product or owner.</li>';
+      setActive(-1);
+      return;
+    }
+    let group = '';
+    list.innerHTML = visible.map((item, i) => {
+      const head = item.group === group ? '' : `<li class="palette-group" role="presentation" aria-hidden="true">${esc(item.group)}</li>`;
+      group = item.group;
+      return `${head}<li class="palette-option" role="option" id="palette-opt-${i}" data-index="${i}" aria-selected="false">${icon(item.icon)}<span class="palette-label">${esc(item.label)}</span>${item.meta ? `<span class="palette-meta">${esc(item.meta)}</span>` : ''}</li>`;
+    }).join('');
+    setActive(0);
+  }
+
+  function open() {
+    if (dialog.open) return;
+    const focused = document.activeElement;
+    opener = focused instanceof HTMLElement && focused !== document.body ? focused : start;
+    all = items();
+    input.value = '';
+    update();
+    dialog.showModal();
+    start?.setAttribute('aria-expanded', 'true');
+    input.focus();
+  }
+
+  function activate(item) {
+    if (!item) return;
+    skipRestore = true;
+    dialog.close();
+    item.run();
+  }
+
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    const n = visible.length;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (n) setActive((active + (event.key === 'ArrowDown' ? 1 : -1) + n) % n);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      activate(visible[active]);
+    }
+  });
+  list.addEventListener('mousedown', (event) => event.preventDefault());
+  list.addEventListener('pointermove', (event) => {
+    const option = event.target.closest('.palette-option');
+    const i = option ? Number(option.dataset.index) : -1;
+    if (option && i !== active) setActive(i, false);
+  });
+  list.addEventListener('click', (event) => {
+    const option = event.target.closest('.palette-option');
+    if (option) activate(visible[Number(option.dataset.index)]);
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+    if (!inside) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    start?.setAttribute('aria-expanded', 'false');
+    if (!skipRestore && opener && document.contains(opener)) opener.focus();
+    skipRestore = false;
+  });
+  start?.setAttribute('aria-expanded', 'false');
+  start?.addEventListener('click', () => open());
+
+  const kbd = $('kbd', start ?? document.createElement('div'));
+  if (kbd && /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform ?? navigator.platform ?? '')) kbd.textContent = '⌘ K';
+
+  return {
+    toggle() {
+      if (dialog.open) dialog.close();
+      else open();
+    },
+  };
+})();
+
+/* Taskbar: Amsterdam clock, console reachability and the section spy */
+
+function startClock() {
+  const clock = $('#clock');
+  if (!clock) return;
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Amsterdam', timeZoneName: 'short',
+  });
+  const tick = () => {
+    const now = new Date();
+    const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
+    clock.textContent = `AMS ${parts.hour}:${parts.minute} ${parts.timeZoneName ?? ''}`.trim();
+    clock.dateTime = now.toISOString();
+  };
+  tick();
+  setTimeout(() => {
+    tick();
+    setInterval(tick, 60_000);
+  }, 60_000 - (Date.now() % 60_000) + 50);
+}
+
+// An opaque no-cors response only proves the host answered, so failures stay "unknown" rather than "down".
+async function checkReach() {
+  const nodes = $$('[data-reach]');
+  if (!nodes.length) return;
+  const set = (value, text) => {
+    for (const node of nodes) {
+      node.dataset.state = value;
+      node.title = text;
+      const label = $('.reach-text', node);
+      if (label) label.textContent = text;
+    }
+  };
+  const runtime = runtimeUrl();
+  if (!runtime || typeof AbortController !== 'function') {
+    set('unknown', 'Status unknown');
+    return;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    await fetch(runtime, { mode: 'no-cors', method: 'HEAD', cache: 'no-store', signal: controller.signal });
+    set('up', 'Console responding');
+  } catch {
+    set('unknown', 'Status unknown');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function wireScrollSpy() {
+  const links = $$('[data-spy]');
+  const path = $('#window-path');
+  const sections = ['top', 'catalog', 'run', 'contribute', 'governance', 'roles']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  if (!('IntersectionObserver' in window) || !sections.length) return;
+  const mark = (id) => {
+    for (const link of links) {
+      if (link.dataset.spy === id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    if (path) path.textContent = `it4se://${id === 'top' ? 'catalog' : id}`;
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) mark(entry.target.id);
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach((section) => io.observe(section));
+}
+
+function safely(step) {
+  try {
+    step();
+  } catch (error) {
+    console.error('IT4SE: a page feature could not start', error);
+  }
+}
+
+/* The full search hint doesn't fit on phones, so fall back to the label there */
+function wireSearchHint() {
+  const full = el.search.placeholder;
+  const narrow = matchMedia('(max-width: 759px)');
+  const apply = () => { el.search.placeholder = narrow.matches ? 'Search the catalog' : full; };
+  narrow.addEventListener('change', apply);
+  apply();
+}
+
 async function init() {
+  [startClock, wireScrollSpy, wireIndexPreview, wireSearchHint].forEach(safely);
+
   let data;
   try {
     const response = await fetch('catalog.json', { cache: 'no-cache' });
@@ -1296,6 +1845,7 @@ async function init() {
   } catch (error) {
     console.error('IT4SE: could not load the catalog', error);
     el.count.innerHTML = `The catalog couldn’t load. <a href="${repoUrl('tree/main/catalog/assets')}">Browse the manifests on GitHub</a> instead.`;
+    checkReach();
     return;
   }
 
@@ -1308,10 +1858,13 @@ async function init() {
 
   buildFacetModel();
   renderFacets();
+  renderTypeTabs();
   readUrl();
   syncSearch();
   render();
   renderHub();
+  [renderHeroStack, renderRunReady, renderBuildLine].forEach(safely);
+  checkReach();
   syncRoute();
 }
 

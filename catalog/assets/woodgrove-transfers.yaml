@@ -40,3 +40,6 @@ knownGaps:
   - No licence in the source repository yet.
   - The participant guide needs a neutral host before wider use.
   - Not packaged for the console yet. Likely a content-only pack; organisers arrange Copilot seats separately.
+media:
+  cover: media/woodgrove-transfers.webp
+  alt: "Woodgrove Bank transfers console showing an accepted SEPA transfer and the JSON returned by createTransfer."

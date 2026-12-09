@@ -55,3 +55,6 @@ knownGaps:
   - lab-defaults.json sets no deployment type or per-lab cost, so platform defaults apply (assumed resourcegroup).
   - Session 6 (Govern it) is a placeholder.
   - No licence in the source repository yet.
+media:
+  cover: media/foundry-bootcamp.webp
+  alt: "Support call demo app from lab 05: pick a synthetic caller and ask the Foundry support agent a question."

@@ -61,3 +61,6 @@ knownGaps:
   - No licence in the source repository yet.
   - Not packaged for the console yet. Capsule setup and cleanup map onto deploy-lab; fault injection stays with the facilitator.
   - Owners proposed from commit history and not yet confirmed.
+media:
+  cover: media/sre-agent-workshop.webp
+  alt: "The eight Azure SRE Agent scenario capsules with severity, platform, estimated time and level."

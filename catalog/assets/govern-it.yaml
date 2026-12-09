@@ -49,3 +49,6 @@ knownGaps:
   - Needs DataZoneStandard quota for gpt-5-mini, gpt-5.1 and gpt-5.4 in the target subscription.
   - No licence in the source repository yet.
   - Packaging plan for the console is to deploy the hub from the global hook and one spoke per participant from deploy-lab.
+media:
+  cover: media/govern-it.webp
+  alt: "Govern IT demo site: one governed front door for AI at Contoso, with Azure AI Gateway routing teams to models."

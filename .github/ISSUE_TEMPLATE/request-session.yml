@@ -41,7 +41,7 @@ body:
     attributes:
       label: Preferred date
       description: One date, or a range for multi-day events.
-      placeholder: 2027-02-09
+      placeholder: "2027-02-09"
     validations:
       required: true
   - type: dropdown

@@ -1,5 +1,6 @@
 // Shared loading, validation and build logic for the IT4SE catalog.
 // Used by build-catalog.mjs, intake.mjs and freshness.mjs.
+import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,6 +98,7 @@ export function checkEntries(entries, hub, validate, { today = isoDate() } = {})
 
     if (typeof data.lastVerified === 'string' && data.lastVerified > today) err(file, 'lastVerified is in the future');
     if (data.source?.license === 'none') warn(file, 'source repository has no licence (gate: Licensed for reuse)');
+    if (typeof data.media?.cover === 'string' && !existsSync(path.join(ROOT, 'site', data.media.cover))) err(file, `media.cover "${data.media.cover}" is not in site/`);
   }
 
   for (const { file, data } of entries) {

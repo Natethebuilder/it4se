@@ -36,3 +36,6 @@ admission:
 knownGaps:
   - Lives inside the bootcamp repository. Extract it into its own module before other assets depend on it.
   - No licence in the source repository yet.
+media:
+  cover: media/microhack-fabric-helpers.webp
+  alt: "Excerpt of fabric-capacity.bicep: an F2-only SKU, and capacity administrators that never include participants."

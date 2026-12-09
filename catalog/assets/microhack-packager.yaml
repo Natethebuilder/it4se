@@ -34,3 +34,6 @@ links:
   guide: https://github.com/Natethebuilder/it4se/blob/main/docs/microhack-packaging.md
 knownGaps:
   - Not yet piloted end to end on a real asset. Woodgrove Transfers is the suggested first pilot.
+media:
+  cover: media/microhack-packager.webp
+  alt: "Copilot CLI: install the IT4SE plugin, run the microhack-packager agent and get a console content pack."

@@ -41,3 +41,6 @@ knownGaps:
   - Public-safe review pending before the source is shared more widely.
   - No licence in the source repository yet.
   - Shares most of its code with the AI Adoption Series Planner. A single planner with event profiles would halve the upkeep.
+media:
+  cover: media/devai-day-planner.webp
+  alt: "Abstract one-day agenda across three rooms with CET time ranges, marked internal."

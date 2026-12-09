@@ -4,6 +4,8 @@ A governed catalog of reusable Solution Engineering assets: labs, workshops, boo
 
 **[Browse the catalog](https://natethebuilder.github.io/it4se/)** · [Submit an asset](https://github.com/Natethebuilder/it4se/issues/new?template=submit-asset.yml) · [Request a session](https://github.com/Natethebuilder/it4se/issues/new?template=request-session.yml) · [Report drift](https://github.com/Natethebuilder/it4se/issues/new?template=report-drift.yml)
 
+Submissions and requests are GitHub issues. Enterprise Managed User accounts (handles ending in `_microsoft`) get a 404 on these forms because they can't open issues on public repositories outside their enterprise, so use a personal GitHub account.
+
 ## How it works
 
 IT4SE takes its shape from IT4IT: four value streams move an asset from an idea to a session people can book, and back again when products change.
@@ -87,12 +89,14 @@ python3 -m http.server 8000 --directory site
 | `docs/` | Governance, roles, operating model, packaging and domains |
 | `.github/` | Issue forms, workflows, pull request template and code owners |
 
+Each card shows a cover from `site/media/<slug>.webp` (1600×1000), set by `media.cover` and `media.alt` in the manifest. The checker fails when the file is missing, and assets without a cover show their type icon instead.
+
 ## Contributing and security
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report vulnerabilities and exposed secrets privately as described in [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-The hub is available under the [MIT licence](LICENSE). Each asset keeps the licence of its own source repository.
+The hub is available under the [MIT licence](LICENSE). Each asset keeps the licence of its own source repository. The self-hosted fonts in [`site/fonts/`](site/fonts) are under the SIL Open Font License 1.1.
 
 IT4IT is a trademark of The Open Group. IT4SE is an independent project and is not affiliated with or endorsed by The Open Group.
